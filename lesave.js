@@ -40,10 +40,14 @@ const LeSave=(()=>{
     if(s){const t=k=>(s[k]&&s[k].$data)||[],nb=t('$0x50983a95'),nq=t('$0x592f1d24'),no=t('$0xe93457ea');
       for(const v of Object.values(s)){if(!v||!v['$0x92f37a48'])continue;const b=v['$0x92f37a48'].$data||[],q=v['$0x4d20ff5b'].$data||[],o=v['$0x46be9d78'].$data||[],w=v['$0x450ce2f0'],x=Array.isArray(w)?w:w.$data||[];
         b.forEach((y,i)=>N.set(nb[y]+'|'+nq[q[i]]+'|'+no[o[i]],x[i]));}}
+    const it=bloco(J,'CodeSaveBlocks','$0x7a47cb05','$0xe4fcc5fa'),pegos=new Set();
+    for(const k of['$0xbc515b02','$0xa474d047']){const x=it&&it[k];if(!x)continue;const ks=x['$0x2c99b768'].$data||[],fl=x['$0xcab27d5f'].$data||[];
+      ks.forEach((h,i)=>{if(fl[i]&1)pegos.add((h>>>0).toString(16).padStart(8,'0'));});}
     const cont=(b,q,o)=>Number(N.get(jo(b)+'|'+(q?jo(q):0)+'|'+(o?jo(o):0x5b5eeffe))||0);
-    return {fez,cont};}
+    const local=(b,h,o)=>Number(N.get(jo(b)+'|'+(h?parseInt(h,16):0)+'|'+(o?parseInt(o,16):0x5b5eeffe))||0);
+    return {fez,cont,local,pegos};}
   // traduz o resumo para os índices do guia
-  function traduz({fez,cont}){const r={m:{},s:{},sm:{},a:{},prog:{}},tem=c=>c.includes('+')?c.split('+').every(h=>fez.has(h)):c.split(' ').some(h=>fez.has(h));
+  function traduz({fez,cont,local,pegos}){const r={m:{},s:{},sm:{},a:{},f:{},prog:{},col:{},cartas:{}},tem=c=>c.includes('+')?c.split('+').every(h=>fez.has(h)):c.split(' ').some(h=>fez.has(h));
     const pct=q=>cont('totalprogressmade',q),hist=pct('story');
     for(const i in SV_M)if(tem(SV_M[i]))r.m[i]=true;
     if(hist>=99.999||fez.has('2ce5451c'))r.m[99]=true;
@@ -54,12 +58,18 @@ const LeSave=(()=>{
     if(cont('successfulhits','','compoundkoltbowlingalley')>0)r.sm['9-1']=true;
     for(const j in SV_FIM)if(r.sm[j+'-'+SV_FIM[j]]){r.s[j]=true;if(SV_CADEIA.includes(+j))S[j].m.forEach((x,k)=>r.sm[j+'-'+k]=true);}
     S.forEach((s,j)=>{if(s.m.every((x,k)=>r.sm[j+'-'+k]))r.s[j]=true;});
+    for(const h in SV_ROUBO)if(local('robbed',h)>0)r.f[SV_ROUBO[h]]=true;
+    for(const h in SV_GANGUE)if(local('ganglocationcleared','',h)>0)r.f[SV_GANGUE[h]]=true;
+    const conta=t=>{const l=t.match(/.{8}/g);return [l.filter(h=>pegos.has(h)).length,l.length];};
+    for(const k in SV_COL)r.col[k]=conta(SV_COL[k]);for(const k in SV_CARTAS)r.cartas[k]=conta(SV_CARTAS[k]);
+    const cheia=([a,b])=>a>=b;
+    LOC.forEach(o=>{const c=o.kind==='card'?r.cartas[o.type]:r.col[o.kind];if(c&&cheia(c))r.f[o.id]=true;});
     const lojas=['clothes','weapons','weaponsmods','ammo','armor','vehiclemods','hair','makeup','nails','tattoos','piercings'].reduce((t,q)=>t+cont('lifetimemoneyspent',q),0);
     const gangues=['criminal','finalchapter','guardiabrothers','kingfishers','koltandassociates','lapolillanegra','murabuntagrandem7','pullthetriggeryoungins','san4san'].filter(q=>cont('ganglocationscleared',q)>0).length;
     const c=(i,v,alvo,tipo)=>{r.prog[i]=[v,alvo,tipo];if(v>=alvo-.001)r.a[i]=true;};
     c(1,hist>=99.999?cont('totalprogressmade'):Math.min(99,cont('totalprogressmade')),100,'%');
     c(2,cont('uniquestuntscompleted','totalstunts'),250);c(3,pct('shootingrangegoldmedals'),100,'%');c(4,cont('robbedvaultsunique'),5);
-    c(5,S.filter((s,j)=>s.sf&&r.s[j]).length,8);c(7,pct('wainklocations'),100,'%');c(9,cont('uniqueraceswon'),20);c(12,Math.round(pct('vehiclesdiscovered')*2),100);
+    c(5,S.filter((s,j)=>s.sf&&r.s[j]).length,8);c(6,Object.values(r.cartas).filter(cheia).length,3);c(7,r.col.waink[0],100);c(9,cont('uniqueraceswon'),20);c(12,Math.round(pct('vehiclesdiscovered')*2),100);
     c(14,gangues,9);c(15,cont('lifetimemoneyearned','soldcash'),250000,'$');c(16,pct('droneracesroutescompleted'),100,'%');c(17,lojas,100000,'$');
     c(18,cont('propertiesowned'),11);c(19,cont('numpurchased','vehicleregistration'),10);c(22,cont('uniquemeditations'),18);c(26,cont('challengescompleted'),50);
     A.forEach((a,i)=>{const m=a[5]&&a[5].m;if(!m)return;r.prog[i]=null;if(r.m[M.findIndex(x=>x.n===m)])r.a[i]=true;});
@@ -89,30 +99,33 @@ async function svOlha(forca){
     const l=[];for(const s of SV.slots){try{const u=await svUltimo(s);if(u)l.push(u);}catch(e){}}
     if(!l.length)throw Error('o jogo está gravando, tento de novo já');
     SV.lista=l.sort((a,b)=>b.t-a.t);const alvo=l.find(x=>x.slot===ST.svSlot)||l[0],ch=alvo.slot+alvo.v+alvo.t;
-    if(ch!==SV.chave||forca){const r=await LeSave.ler(await alvo.f.arrayBuffer());SV.chave=ch;SV.alvo=alvo;svAplica(r);}
+    if(ch!==SV.chave||forca||SV.locais!==LOC.length){const r=await LeSave.ler(await alvo.f.arrayBuffer());SV.chave=ch;SV.alvo=alvo;SV.locais=LOC.length;svAplica(r);}
     SV.erro='';
   }catch(e){SV.erro=e.name==='NotAllowedError'?'o navegador pediu permissão de novo':e.message||'não consegui ler';if(e.name==='NotFoundError')SV.slots=[];
     if(e.name==='NotAllowedError'){SV.raiz=null;clearInterval(SV.timer);SV.timer=0;}}
   SV.lendo=false;svPinta();}
 // só acrescenta marcas; o que você desmarcar à mão não volta sozinho
-function svAplica(r){const primeira=!ST.sv,sv=ST.sv=ST.sv||{m:{},s:{},sm:{},a:{}},novos=[];
-  for(const g of['m','s','sm','a'])for(const i in r[g]){if(sv[g][i])continue;sv[g][i]=1;if(!ST[g][i]){ST[g][i]=true;novos.push([g,i]);}}
+function svAplica(r){const primeira=!ST.sv,sv=ST.sv=Object.assign({m:{},s:{},sm:{},a:{},f:{}},ST.sv),novos=[];
+  for(const g of['m','s','sm','a','f'])for(const i in r[g]){if(sv[g][i])continue;sv[g][i]=1;if(!ST[g][i]){ST[g][i]=true;novos.push([g,i]);}}
   if(!ST.a[0]&&A.every((a,i)=>!i||ST.a[i])){ST.a[0]=true;novos.push(['a',0]);}
-  ST.svProg=r.prog;SV.ult=r;save();
-  if(novos.length){atualizaMapa();render();if($d.classList.contains('open')&&sel&&sel.t!=='i')refreshDrawer();
-    const m=novos.filter(x=>x[0]==='m'),a=novos.filter(x=>x[0]==='a'),qt=(n,u,p)=>n?`${n} ${n>1?p:u}`:'';
-    svAviso(!primeira&&m.length===1&&!a.length?`Missão concluída: ${tituloM(+m[0][1])}`:!primeira&&a.length===1&&!m.length?`Conquista: ${A[a[0][1]][0]}`:
-      'Marcado pelo save: '+([qt(m.length,'missão','missões'),qt(a.length,'conquista','conquistas')].filter(Boolean).join(' e ')||'histórias paralelas'));}
-  else if(tab==='a')render();}
+  ST.svProg=r.prog;ST.svCol=Object.assign({},r.col,r.cartas);SV.ult=r;save();
+  if(novos.length){if(novos.some(x=>x[0]==='f'))svRepinta();atualizaMapa();render();if($d.classList.contains('open')&&sel&&sel.t!=='i')refreshDrawer();
+    const m=novos.filter(x=>x[0]==='m'),a=novos.filter(x=>x[0]==='a'),f=novos.filter(x=>x[0]==='f'),qt=(n,u,p)=>n?`${n} ${n>1?p:u}`:'';
+    svAviso(!primeira&&m.length===1&&!a.length&&!f.length?`Missão concluída: ${tituloM(+m[0][1])}`:!primeira&&a.length===1&&!m.length&&!f.length?`Conquista: ${A[a[0][1]][0]}`:
+      'Marcado pelo save: '+([qt(m.length,'missão','missões'),qt(a.length,'conquista','conquistas'),qt(f.length,'ponto do mapa','pontos do mapa')].filter(Boolean).join(', ')||'histórias paralelas'));}
+  else if(tab==='a'||tab==='c')render();}
+const svRepinta=()=>Object.keys(layers).forEach(k=>setKind(k,true));
 function svAviso(t){let e=document.getElementById('svaviso');if(!e){e=document.createElement('div');e.id='svaviso';e.setAttribute('role','status');document.body.append(e);}
   e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),7000);}
 // diferença entre o guia e o save, só no que o save consegue confirmar
-function svSobra(){const r=SV.ult;if(!r)return{m:[],a:[],s:[],sm:[]};const le=k=>k in SV_SM||['0-0','7-1','9-1'].includes(k)||SV_CADEIA.includes(+k.split('-')[0]);
-  return{m:Object.keys(ST.m).filter(i=>!SV_SEM.has(+i)&&!r.m[i]),a:Object.keys(ST.a).filter(i=>i in r.prog&&!r.a[i]),s:Object.keys(ST.s).filter(j=>j in SV_FIM&&!r.s[j]),sm:Object.keys(ST.sm).filter(k=>le(k)&&!r.sm[k])};}
+const SV_PTS=new Set([...Object.values(SV_ROUBO),...Object.values(SV_GANGUE)]);
+function svSobra(){const r=SV.ult;if(!r)return{m:[],a:[],s:[],sm:[],f:[]};const le=k=>k in SV_SM||['0-0','7-1','9-1'].includes(k)||SV_CADEIA.includes(+k.split('-')[0]);
+  return{m:Object.keys(ST.m).filter(i=>!SV_SEM.has(+i)&&!r.m[i]),a:Object.keys(ST.a).filter(i=>i in r.prog&&!r.a[i]),s:Object.keys(ST.s).filter(j=>j in SV_FIM&&!r.s[j]),sm:Object.keys(ST.sm).filter(k=>le(k)&&!r.sm[k]),f:Object.keys(ST.f).filter(i=>SV_PTS.has(i)&&!r.f[i])};}
 function svIgual(){const x=svSobra();localStorage.setItem('gta6guia-antes-save',JSON.stringify(ST));
-  x.m.forEach(i=>delete ST.m[i]);x.a.forEach(i=>delete ST.a[i]);x.s.forEach(i=>delete ST.s[i]);x.sm.forEach(i=>delete ST.sm[i]);ST.sv=null;svAplica(SV.ult);save();atualizaMapa();render();refreshDrawer();svPinta();}
-function svDesfaz(){const a=localStorage.getItem('gta6guia-antes-save');if(!a)return;const o=JSON.parse(a);ST.m=o.m;ST.a=o.a;ST.s=o.s;ST.sm=o.sm;ST.sv=o.sv;localStorage.removeItem('gta6guia-antes-save');save();atualizaMapa();render();refreshDrawer();svPinta();}
+  x.m.forEach(i=>delete ST.m[i]);x.a.forEach(i=>delete ST.a[i]);x.s.forEach(i=>delete ST.s[i]);x.sm.forEach(i=>delete ST.sm[i]);x.f.forEach(i=>delete ST.f[i]);svRepinta();ST.sv=null;svAplica(SV.ult);save();atualizaMapa();render();refreshDrawer();svPinta();}
+function svDesfaz(){const a=localStorage.getItem('gta6guia-antes-save');if(!a)return;const o=JSON.parse(a);ST.m=o.m;ST.a=o.a;ST.s=o.s;ST.sm=o.sm;ST.f=o.f;ST.sv=o.sv;svRepinta();localStorage.removeItem('gta6guia-antes-save');save();atualizaMapa();render();refreshDrawer();svPinta();}
 const svNum=([v,a,t])=>t==='%'?`${Math.floor(v)}%`:t==='$'?`US$ ${Math.round(v).toLocaleString('pt-BR')} de ${a.toLocaleString('pt-BR')}`:`${Math.round(v)} de ${a}`;
+const colSave=k=>{const c=ST.svCol&&ST.svCol[k];return c?`<small class="csv">save ${c[0]}/${c[1]}</small> `:'';};
 const progSave=i=>{const p=ST.svProg&&ST.svProg[i];return p&&!ST.a[i]?` · no seu save: ${svNum(p)}`:'';};
 
 async function svLiga(dir,guarda=true){SV.raiz=dir;SV.slots=[];SV.chave='';if(guarda)await svBD('readwrite',o=>o.put(dir,'raiz'));await svOlha(true);
@@ -130,16 +143,17 @@ const svD=document.createElement('dialog');svD.id='svd';document.body.append(svD
 svBt.onclick=()=>{svPinta();svD.showModal();};
 function svPinta(){const on=!!SV.raiz&&!!SV.ult;svBt.classList.toggle('on',on&&!SV.erro);
   svBt.textContent=on?(SV.erro?'Save: relendo':`Save ${svHora(SV.alvo.t).slice(-5)}`):SV.guardada?'Religar meu save':'Ler meu save';
-  const r=SV.ult,x=svSobra(),dif=x.m.length+x.a.length+x.s.length+x.sm.length,manual=A.map((a,i)=>i).filter(i=>i&&r&&!(i in r.prog));
+  const r=SV.ult,x=svSobra(),dif=x.m.length+x.a.length+x.s.length+x.sm.length+x.f.length,manual=A.map((a,i)=>i).filter(i=>i&&r&&!(i in r.prog));
   svD.innerHTML=`<button class="fx" data-v="fecha" aria-label="Fechar">×</button><h2>Ler meu save</h2>
    ${SV.erro?`<p class="er">Aviso: ${escK(SV.erro)}.</p>`:''}
    ${!on?`<p>O guia lê o seu save e marca sozinho as missões e conquistas feitas. Ele só lê, nunca altera o save.</p>
      ${SV.guardada?`<button class="pr" data-v="retoma">Religar a pasta ${escK(SV.guardada.name)}</button><button data-v="pasta">Escolher outra pasta</button>`
       :`<p>Escolha a pasta de dados do emulador. No VODKA é a pasta <b>VodkaData</b>. Você também pode arrastar a pasta para cá.</p><button class="pr" data-v="pasta">Escolher a pasta</button>`}`
    :`<p><b>${svNome(SV.alvo.slot)}</b>, gravado em ${svHora(SV.alvo.t)}. Confiro de novo a cada 10 segundos.</p>
-     <div class="nu3"><div>Missões<b>${r.missoes}</b></div><div>Conquistas<b>${Object.keys(r.a).length}</b></div><div>Total do jogo<b>${Math.floor(r.total)}%</b></div></div>
+     <div class="nu3"><div>Missões<b>${r.missoes}</b></div><div>Conquistas<b>${Object.keys(r.a).length}</b></div><div>Pontos do mapa<b>${Object.keys(r.f).length}</b></div><div>Total do jogo<b>${Math.floor(r.total)}%</b></div></div>
+     <details><summary>Colecionáveis no seu save</summary><ul class="cl">${Object.entries(r.col).map(([k,c])=>`<li>${escK(KPT[k]||k)}<b>${c[0]} de ${c[1]}</b></li>`).join('')}<li>Coleções de cartas<b>${Object.values(r.cartas).reduce((t,c)=>t+c[0],0)} de 480</b></li></ul><p>O save diz quantos você pegou, mas não em qual ponto do mapa. Quando uma coleção fecha, o guia marca todos os pontos dela.</p></details>
      <label>Qual save usar <select><option value="">Sempre o mais recente</option>${SV.lista.slice().sort((a,b)=>a.slot<b.slot?-1:1).map(l=>`<option value="${l.slot}" ${ST.svSlot===l.slot?'selected':''}>${svNome(l.slot)}, ${svHora(l.t)}</option>`).join('')}</select></label>
-     ${dif?`<p class="er">O guia tem marcas que não estão neste save: ${x.m.length} em missões, ${x.a.length} em conquistas e ${x.sm.length} em paralelas.</p><button class="pr" data-v="igual">Deixar igual ao save</button>`:''}
+     ${dif?`<p class="er">O guia tem marcas que não estão neste save: ${x.m.length} em missões, ${x.a.length} em conquistas, ${x.sm.length} em paralelas e ${x.f.length} no mapa.</p><button class="pr" data-v="igual">Deixar igual ao save</button>`:''}
      <details><summary>O que o save não confirma</summary><p>O jogo não grava a lista de conquistas no save. O guia calcula pelos contadores. Estas você marca à mão:</p><p>${manual.map(i=>escK(A[i][0])).join(', ')}.</p><p>Missões: ${[...SV_SEM].map(i=>escK(tituloM(i))).join(', ')}.</p></details>
      <button data-v="pasta">Trocar de pasta</button><button data-v="desliga">Desligar</button>`}
    ${localStorage.getItem('gta6guia-antes-save')?'<button data-v="desfaz">Desfazer "igual ao save"</button>':''}`;}

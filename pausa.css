@@ -274,3 +274,4 @@ body.det #side{opacity:0;visibility:hidden}
 #svd .nu3{display:flex;gap:34px;margin:14px 0 16px;color:var(--mut)}#svd .nu3 b{display:block;color:#fff;font:800 30px/1.1 var(--h)}
 #svaviso{position:fixed;left:50%;top:96px;transform:translate(-50%,-14px);background:#fff;color:#0c0c10;font:700 18px var(--b);padding:12px 22px;opacity:0;pointer-events:none;transition:.25s;z-index:9000}
 #svaviso.on{opacity:1;transform:translate(-50%,0)}
+#svd .nu3{flex-wrap:wrap;gap:12px 34px}#svd .cl{list-style:none;padding:0;margin:10px 0;columns:2;column-gap:30px}#svd .cl li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;break-inside:avoid}#svd .cl b{white-space:nowrap}.csv{color:#7fe0a0}

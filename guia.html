@@ -9,9 +9,11 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="https://unpkg.com/lucide-static@0.460.0/font/lucide.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="dados.js?v=20261215zn"></script>
-<script src="traducao.js?v=20261215zn"></script>
-<script src="nomes.js?v=20261215zn"></script>
+<script src="dados.js?v=20261215zp"></script>
+<script src="traducao.js?v=20261215zp"></script>
+<script src="nomes.js?v=20261215zp"></script>
+<script src="icones.js?v=20261215zp"></script>
+<script src="itenssave.js?v=20261215zp"></script>
 <style>
 :root{
   --jason:#4fd1c5;--lucia:#ff5c9a;--dupla:#ffb25e;--grana:#86d993;--alerta:#ff6b5e;--sol:#ffc861;
@@ -181,7 +183,7 @@ input[type=checkbox]:checked:after{content:"";width:6px;height:11px;border:solid
 #zoomimg{position:fixed;inset:0;background:#000e;display:none;place-items:center;z-index:9999;cursor:zoom-out}
 #zoomimg img{max-width:94vw;max-height:94vh}
 </style>
-<link rel="stylesheet" href="pausa.css?v=20261215zn">
+<link rel="stylesheet" href="pausa.css?v=20261215zp">
 </head>
 <body>
 <div id="map"></div><div id="mira"></div>
@@ -201,20 +203,20 @@ input[type=checkbox]:checked:after{content:"";width:6px;height:11px;border:solid
 <div id="numeros"><div>História<b id="pm">0</b></div><div>Conquistas<b id="pa">0</b></div><div>Colecionáveis<b id="pc">…</b></div></div>
 <div id="lugar"></div><div id="objetivo"></div>
 <div id="cmds"></div>
-<div id="credit">Mapa: <a href="https://map.gtadb.org" target="_blank" style="color:inherit">gtadb.org</a> (CC BY 4.0). Locais e fotos: <a href="https://github.com/fbritoferreira/gta6" target="_blank" style="color:inherit">Open GTA 6 Map</a> (CC BY 4.0). Fotos das missões: <a href="https://gtahubmap.com" target="_blank" style="color:inherit">GTA Hub Map</a>. Uso pessoal, não oficial</div>
+<div id="credit">Mapa: <a href="https://map.gtadb.org" target="_blank" style="color:inherit">gtadb.org</a> (CC BY 4.0). Locais, ícones e fotos: <a href="https://github.com/fbritoferreira/gta6" target="_blank" style="color:inherit">Open GTA 6 Map</a> (CC BY 4.0). Fotos das missões: <a href="https://gtahubmap.com" target="_blank" style="color:inherit">GTA Hub Map</a>. Uso pessoal, não oficial</div>
 <div id="zoomimg"><img alt=""></div>
 
-<script src="mapa3d.js?v=20261215zn"></script>
-<script src="predios3d.js?v=20261215zn"></script>
-<script src="furtivo.js?v=20261215zn"></script>
-<script src="detalhes.js?v=20261215zn"></script>
-<script src="segredos.js?v=20261215zn"></script>
-<script src="historias.js?v=20261215zn"></script>
-<script src="catalogo.js?v=20261215zn"></script>
-<script src="prazos.js?v=20261215zn"></script>
-<script src="invasao.js?v=20261215zn"></script>
-<script src="distritos.js?v=20261215zn"></script>
-<script src="historia.js?v=20261215zn"></script>
+<script src="mapa3d.js?v=20261215zp"></script>
+<script src="predios3d.js?v=20261215zp"></script>
+<script src="furtivo.js?v=20261215zp"></script>
+<script src="detalhes.js?v=20261215zp"></script>
+<script src="segredos.js?v=20261215zp"></script>
+<script src="historias.js?v=20261215zp"></script>
+<script src="catalogo.js?v=20261215zp"></script>
+<script src="prazos.js?v=20261215zp"></script>
+<script src="invasao.js?v=20261215zp"></script>
+<script src="distritos.js?v=20261215zp"></script>
+<script src="historia.js?v=20261215zp"></script>
 <script>
 const RAW='https://raw.githubusercontent.com/fbritoferreira/gta6/HEAD/public/';
 const ST=Object.assign({m:{},a:{},f:{},s:{},sm:{},c:{},r:{},e:{},p:{},on:[]},JSON.parse(localStorage.getItem('gta6guia')||'{}'));
@@ -240,7 +242,7 @@ const PINS=new Set("ahol-street-art ammu-nation arcade atm bank bar base-jump ba
 function pinFor(o){if(/ card$/i.test(o.type||''))return 'collectible-card';let s=slug(o.type||'');if(s in PIN_ALIAS)s=PIN_ALIAS[s];return s&&PINS.has(s)?s:null;}
 function kindInfo(k){return KINDS.find(x=>x.key===k)||{name:k,icon:'📍',colour:'#ffffff',group:'Other'};}
 function badge(o,cls=''){const p=pinFor(o),k=kindInfo(o.kind);
-  return `<span class="badge ${cls}" style="--c:${k.colour}">${p?`<img src="${RAW}icons/pins/${p}.webp" onerror="this.outerHTML='<span class=em>${k.icon}</span>'">`:`<span class="em">${k.icon}</span>`}</span>`;}
+  return `<span class="badge ${cls}" style="--c:${k.colour}">${p?`<img src="${ICONES[p]}" onerror="this.outerHTML='<span class=em>${k.icon}</span>'">`:`<span class="em">${k.icon}</span>`}</span>`;}
 const shot=o=>o&&o.screenshot?RAW+o.screenshot:null;
 
 // missões e paralelas no mapa
@@ -267,7 +269,7 @@ function locPop(o){const f=!!ST.f[o.id],ft=fotoItem(o),s=ft&&ft.u;
   ${o.kind==='loot'?caixaHTML():''}${PASSOS[o.kind]&&!FIX[o.id]?`<button class="como" onclick="openItem('${o.id}')">Como pegar</button>`:''}<button class="${f?'ok':''}" onclick="toggleF('${o.id}')">${f?'Já peguei':'Marcar como feito'}</button></div></div>`;}
 function itemMarker(o){const ic=L.divIcon({className:ST.f[o.id]?'found':'',iconSize:[32,32],iconAnchor:[16,16],html:badge(o)});
   return L.marker(ll(o.x,o.y),{icon:ic,title:nomeItem(o)}).bindPopup(()=>locPop(o),{maxWidth:370,minWidth:360});}
-const icoDe=o=>{const p=pinFor(o),k=kindInfo(o.kind),f=!!ST.f[o.id];return {id:(p||k.icon)+k.colour+(f?'-ok':''),img:p&&`${RAW}icons/pins/${p}.webp`,em:k.icon,cor:k.colour,feito:f};};
+const icoDe=o=>{const p=pinFor(o),k=kindInfo(o.kind),f=!!ST.f[o.id];return {id:(p||k.icon)+k.colour+(f?'-ok':''),img:p&&ICONES[p],em:k.icon,cor:k.colour,feito:f};};
 const abreItem=id=>{const o=LOC.find(x=>x.id===id);if(o)openItem(id,0);};
 function setKind(k,on){Mapa.tiraCategoria(k);delete layers[k];
   if(on){const pend=document.getElementById('pend').checked;layers[k]=1;Mapa.categoria(k,LOC.filter(o=>o.kind===k&&visivel(o)&&!(pend&&ST.f[o.id])).map(o=>({id:o.id,p:ll(o.x,o.y),n:nomeItem(o),ic:icoDe(o)})),abreItem);if(!ST.on.includes(k))ST.on.push(k);}
@@ -472,10 +474,10 @@ function render(){
     const G=Object.fromEntries(Object.entries({Collectibles:'Colecionáveis',Activities:'Atividades',Crime:'Crimes e grana',Places:'Lugares',Other:'Outros'}).filter(([g])=>q||!grupo||g===grupo||(grupo==='Places'&&g==='Other')));
     Object.keys(G).forEach(g=>{const ks=KINDS.filter(k=>(['loot','package','treasure','doubloon','watch','scoop','weapon'].includes(k.key)?'Crime':k.group)===g&&LOC.some(o=>o.kind===k.key)&&has(k.name,KPT[k.key]));if(!ks.length)return;h+=`<div class="grp">${G[g]}</div>`;
       ks.forEach(k=>{const all=LOC.filter(o=>o.kind===k.key),d=all.filter(o=>ST.f[o.id]).length;if(pend&&d===all.length)return;const s=all.find(o=>pinFor(o))||all[0];
-        h+=`<label class="cat"><input type="checkbox" data-k="${k.key}" ${layers[k.key]?'checked':''}>${badge(s,'sm')}<span>${escK(KPT[k.key]||k.name)}</span><span class="n">${(()=>{const f=naHistoria()?all.filter(o=>!visivel(o)).length:0;return f?`<small>${f} ${f>1?'fechados':'fechado'}</small> `:'';})()}${d}/${all.length}</span></label>`;});});
+        h+=`<label class="cat"><input type="checkbox" data-k="${k.key}" ${layers[k.key]?'checked':''}>${badge(s,'sm')}<span>${escK(KPT[k.key]||k.name)}</span><span class="n">${(()=>{const f=naHistoria()?all.filter(o=>!visivel(o)).length:0;return f?`<small>${f} ${f>1?'fechados':'fechado'}</small> `:'';})()}${typeof colSave==='function'?colSave(k.key):''}${d}/${all.length}</span></label>`;});});
     const cards=[...new Set(LOC.filter(o=>o.kind==='card').map(o=>o.type))].filter(t=>/card$/.test(t)).sort();
     if(q||!grupo||grupo==='Collectibles'){h+='<div class="grp">Coleções de cartas</div><div class="note" style="padding-top:0">3 completas = Don\'t Touch My Deck · 15 para o 100%. Clique para ver a coleção no mapa.</div>';
-    cards.forEach(t=>{const all=LOC.filter(o=>o.type===t),d=all.filter(o=>ST.f[o.id]).length;h+=`<div class="cat" data-ct="${escK(t)}"><span></span>${badge(all[0],'sm')}<span>${esc(t.replace(/ card$/,''))}</span><span class="n">${d}/${all.length}</span></div>`;});}
+    cards.forEach(t=>{const all=LOC.filter(o=>o.type===t),d=all.filter(o=>ST.f[o.id]).length;h+=`<div class="cat" data-ct="${escK(t)}"><span></span>${badge(all[0],'sm')}<span>${esc(t.replace(/ card$/,''))}</span><span class="n">${typeof colSave==='function'?colSave(t):''}${d}/${all.length}</span></div>`;});}
   }else if(tab==='p'){
     let last='';CEM.forEach(([g,t],i)=>{if(pend&&ST.c[i])return;if(!has(g,t))return;if(g!==last){h+=`<div class="grp">${g}</div>`;last=g;}
       h+=`<label class="row ${ST.c[i]?'done':''}" style="grid-template-columns:22px 1fr"><input type="checkbox" data-cc="${i}" ${ST.c[i]?'checked':''}><div class="t" style="font-weight:600">${esc(t)}</div></label>`;});
@@ -574,6 +576,6 @@ Promise.all([fetch(RAW+'data/locations.json').then(r=>r.json()),fetch(RAW+'data/
  .then(([loc,cat])=>{LOC=loc.filter(o=>o.x!=null&&o.y!=null);KINDS=cat.kinds;ST.on.slice().forEach(k=>setKind(k,true));agora();render();stats();comandos();})
  .catch(e=>{$list.insertAdjacentHTML('afterbegin',`<div class="note" style="color:#f88">Não consegui baixar os locais (${e}). Verifique a internet.</div>`);});
 </script>
-<script src="lesave.js?v=20261215zn"></script>
+<script src="lesave.js?v=20261215zp"></script>
 </body>
 </html>
