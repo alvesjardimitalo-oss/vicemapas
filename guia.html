@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTA VI — Guia de Leonida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@0.460.0/font/lucide.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="dados.js?v=20261215zn"></script>
+<script src="traducao.js?v=20261215zn"></script>
+<script src="nomes.js?v=20261215zn"></script>
+<style>
+:root{
+  --jason:#4fd1c5;--lucia:#ff5c9a;--dupla:#ffb25e;--grana:#86d993;--alerta:#ff6b5e;--sol:#ffc861;
+  --bg:#0c0c10;--p1:#131318;--p2:#1b1b22;--p3:#26262f;--linha:#ffffff17;--text:#f4f3f1;--mut:#a5a3ad;
+  --por:linear-gradient(95deg,#ff4f8b,#ff8f52);
+  /* nomes antigos usados no código */
+  --pink:var(--lucia);--orange:var(--dupla);--sun:var(--sol);--teal:var(--jason);--ok:var(--grana);--red:var(--alerta);--line:var(--linha);--bg2:var(--p1);--card:var(--p2);
+  --b:'Archivo',system-ui,sans-serif;--h:'Archivo',system-ui,sans-serif;
+  --lado:430px;--gav:560px;--topo:76px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;color:var(--text);font:400 16px/1.45 var(--b);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:#ffffff2b;border:3px solid transparent;background-clip:padding-box;border-radius:6px}::-webkit-scrollbar-track{background:transparent}
+[class^="icon-"],[class*=" icon-"]{font-size:1.15em;line-height:1;vertical-align:-.14em}
+input[type=checkbox]{appearance:none;width:22px;height:22px;margin:0;border:2px solid #ffffff55;border-radius:4px;cursor:pointer;flex:none;display:grid;place-items:center;transition:background .12s}
+input[type=checkbox]:hover{border-color:#fff}
+input[type=checkbox]:checked{background:var(--grana);border-color:var(--grana)}
+input[type=checkbox]:checked:after{content:"";width:6px;height:11px;border:solid #0c0c10;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+
+.tools{display:flex;gap:14px;padding:14px 18px;align-items:center}
+.tools input[type=search]{flex:1;min-width:0;background:var(--p3);border:1px solid transparent;border-radius:4px;padding:10px 12px;outline:0}
+.tools input[type=search]::placeholder{color:#9b99a3}
+.tools input[type=search]:focus{border-color:#fff}
+.tools label{color:var(--mut);font-size:15px;display:flex;gap:8px;align-items:center;cursor:pointer;white-space:nowrap}
+#list{overflow:auto;flex:1;padding-bottom:30px}
+.chap{position:sticky;top:0;z-index:2;padding:13px 18px;background:var(--p1);border-top:1px solid var(--linha);display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.chap[data-cap]{cursor:pointer}.chap[data-cap]:hover{background:var(--p2)}
+.chap .num{grid-column:1;font:500 14px/1.2 var(--h);color:var(--mut)}
+.chap .nm{grid-column:1;font:800 23px/1.1 var(--h);font-stretch:80%}
+.chap .ct{grid-column:2;grid-row:1/3;font:700 16px var(--h);color:var(--mut);font-variant-numeric:tabular-nums}
+.chap .ct i{margin-left:8px}
+.chap .pb{grid-column:1/-1;height:3px;background:#ffffff1a;margin-top:8px}.chap .pb i{display:block;height:100%;background:var(--por)}
+.row{display:grid;grid-template-columns:24px 1fr auto;gap:13px;padding:10px 18px;cursor:pointer;align-items:center}
+.row:hover{background:var(--p2)}
+.row .t{font:650 17px/1.25 var(--h);font-stretch:92%}
+.row .d{color:var(--mut);font-size:14.5px;line-height:1.3;margin-top:1px}
+.row .nu{color:var(--mut);font-weight:500;font-variant-numeric:tabular-nums;margin-right:3px}
+.row.done .t{color:var(--mut);font-weight:500}
+.row.next{background:var(--p3)}
+.row.next .d:before{content:"Próxima · ";color:var(--sol);font-weight:700}
+.row.sel{background:#fff;color:#0c0c10}
+.row.sel .t,.row.sel .nu{color:#0c0c10}.row.sel .d,.row.sel .howto{color:#55535c}.row.sel .d:before{color:#b04a00}
+.row.sel input:not(:checked){border-color:#0c0c1088}
+.row.sel .xtra{color:#b04a00}
+.who{font:700 15px var(--h);font-stretch:88%;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.who.J{color:var(--jason)}.who.L{color:var(--lucia)}.who.B{color:var(--dupla)}
+.row.sel .who.J{color:#08776c}.row.sel .who.L{color:#c2185b}.row.sel .who.B{color:#a85300}
+.gs{font:800 17px var(--h);font-stretch:85%;color:var(--sol);white-space:nowrap}
+.hid{font-size:14px;font-weight:600;color:var(--lucia);margin-left:8px}
+.howto{font-size:15px;color:#d5d3da;margin-top:4px}
+.xtra{display:inline-block;font:700 14px var(--h);color:var(--sol);margin-left:8px;white-space:nowrap}
+.lk{color:var(--jason);font-weight:650;font-size:15px;cursor:pointer;margin-top:6px;display:inline-flex;gap:6px;align-items:center}
+.lk:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.grp{padding:20px 18px 8px;font:800 20px var(--h);font-stretch:80%}
+.cat{display:grid;grid-template-columns:24px 34px 1fr auto;gap:12px;align-items:center;padding:7px 18px;cursor:pointer}
+.cat:hover{background:var(--p2)}
+.cat .n{color:var(--mut);font-size:15px;font-variant-numeric:tabular-nums}
+.note{padding:8px 18px 12px;color:var(--mut);font-size:15px}
+.foot{padding:12px 18px;border-top:1px solid var(--linha);display:flex;gap:8px}
+.btn,.foot button{flex:1;background:var(--p3);border:0;border-radius:4px;padding:11px 12px;font:700 16px var(--h);font-stretch:88%;cursor:pointer;white-space:nowrap}
+.btn:hover,.foot button:hover{background:#fff;color:#0c0c10}
+#where{flex:1.5}
+
+.badge{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0c0c10;border:2px solid var(--c,#fff);box-shadow:0 2px 6px #000a;overflow:hidden;flex:none}
+.badge img{width:23px;height:23px;object-fit:contain}.badge .em{font-size:16px;line-height:1}
+.badge.sm{width:30px;height:30px}.badge.sm img{width:20px;height:20px}
+.found .badge{opacity:.35;filter:grayscale(1)}
+
+.pop .hero{height:205px;background:#000 center/cover no-repeat;cursor:zoom-in}
+.pop .in{padding:14px 16px 16px;max-height:330px;overflow:auto}
+.pop h3{margin:0;font:800 20px/1.15 var(--h);font-stretch:85%}
+.pop .ty{color:var(--mut);font-size:14.5px;margin-top:2px}
+.pop p{margin:10px 0 0;color:#dddbe2;font-size:15px}
+.pop button{margin-top:14px;background:#fff;color:#0c0c10;border:0;border-radius:4px;padding:11px;font:800 17px var(--h);font-stretch:85%;cursor:pointer;width:100%}
+.pop button.ok{background:var(--grana)}
+#credit{position:absolute;bottom:6px;left:8px;z-index:500;background:#0c0c10cc;color:#b9b7c0;font-size:12px;padding:3px 8px;border-radius:3px;max-width:calc(100% - 70px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#credit a{color:#fff}
+#dhead{position:relative;flex:none;min-height:218px;padding:18px 24px 16px;display:flex;flex-direction:column;justify-content:flex-end;background:#26262f center/cover no-repeat}
+#dhead:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#13131800 20%,#131318b8 62%,#131318 100%)}
+#dhead>*{position:relative}
+#dhead .k{font-size:15px;color:#e4e2e8;text-shadow:0 1px 4px #000}
+#dhead h2{margin:2px 0 0;font:900 42px/1 var(--h);font-stretch:78%;text-wrap:balance;text-shadow:0 2px 14px #000a}
+#dhead .x{position:absolute;top:14px;right:14px;background:#0c0c10c9;border:0;width:40px;height:40px;border-radius:4px;cursor:pointer;z-index:2}
+#dhead .x:hover{background:#fff;color:#0c0c10}
+#dhead .meta{margin-top:10px;display:flex;gap:6px 18px;flex-wrap:wrap}
+#dhead .meta .who{font-size:16px}
+#dhead .meta .tro{color:var(--sol)}#dhead .meta .din{color:var(--grana)}#dhead .meta .some{color:var(--alerta)}
+.abas{flex:none;display:flex;padding:0 14px;border-bottom:1px solid var(--linha)}
+.abas:empty{display:none}
+.abas button{background:none;border:0;border-bottom:3px solid transparent;padding:11px 10px 9px;cursor:pointer;color:var(--mut);font:700 18px var(--h);font-stretch:82%;white-space:nowrap}
+.abas button:hover{color:#fff}
+.abas button.on{color:#fff;border-color:#fff}
+.abas .q{font-weight:800;color:var(--sol);margin-left:5px;font-variant-numeric:tabular-nums}
+#dbody{overflow:auto;flex:1;padding:6px 0 26px}
+.pane[hidden]{display:none}
+#dfoot{flex:none;display:flex;gap:8px;padding:12px 24px 14px;border-top:1px solid var(--linha)}
+#dfoot:empty{display:none}
+#dfoot .nav{background:var(--p3);border:0;border-radius:4px;width:48px;cursor:pointer}
+#dfoot .nav:hover:not(:disabled){background:#fff;color:#0c0c10}#dfoot .nav:disabled{opacity:.35;cursor:default}
+.donebtn{flex:1;min-width:0;padding:13px 14px;border:0;border-radius:4px;background:var(--por);color:#190508;font:800 19px/1.15 var(--h);font-stretch:82%;cursor:pointer}
+.donebtn:hover{background:#fff;color:#0c0c10}
+.donebtn.ok{background:var(--p3);color:var(--grana)}
+.sec{padding:14px 24px 6px}
+.sec h5{margin:0 0 8px;font:800 21px/1.2 var(--h);font-stretch:80%}
+.lead{font-size:18px;line-height:1.45;color:#fff;max-width:62ch}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--linha);font-size:17px;line-height:1.4;cursor:pointer}
+.steps li:last-child{border:0}
+.steps li:before{content:counter(s);font:800 24px/1 var(--h);font-stretch:78%;color:var(--sol);padding-top:1px}
+.steps li:hover{color:#fff;background:#ffffff08}
+.steps li.ok{color:#8b8992}.steps li.ok:before{content:"✓";color:var(--grana)}
+.box{margin:12px 0;font-size:16px;color:#dddbe2}
+.box>b{display:block;font:800 17px/1.3 var(--h);font-stretch:85%;color:#fff}
+.box.warn{background:#ff6b5e1f;border-radius:4px;padding:12px 15px;color:#fff}.box.warn>b{color:#ff9388}
+.box.ok>b{color:var(--grana)}.box.tip>b{color:var(--jason)}.box.ch>b{color:var(--dupla)}
+.near-h{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.near-h select{background:var(--p3);border:0;border-radius:4px;padding:8px 10px;font-size:15px;cursor:pointer}
+.near-h select option{background:#1b1b22}
+.ng{margin-top:20px}
+.ng .gh{font:800 19px/1.25 var(--h);font-stretch:82%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+.ng .gh span:last-child{color:var(--mut);font-weight:600;font-size:15px}
+.ni{display:grid;grid-template-columns:112px 1fr auto;gap:14px;align-items:center;padding:9px 8px;margin:0 -8px;cursor:pointer;border-radius:4px}
+.ni:hover{background:var(--p3)}
+.ni.lost{align-items:start}
+.thumb{width:112px;height:72px;border-radius:4px;background:var(--p3) center/cover no-repeat;position:relative;display:grid;place-items:center}
+.thumb .badge{position:absolute;left:5px;bottom:5px;width:28px;height:28px}.thumb .badge img{width:18px;height:18px}
+.ni .nn{font:700 17px/1.25 var(--h);font-stretch:90%}
+.ni .nt{font-size:14.5px;line-height:1.35;color:var(--mut);margin-top:2px}
+.ni .nt b{color:var(--grana);font-weight:800}
+.ni .ord{font-weight:800;color:var(--sol);margin-right:7px}
+.ni .dist{font:700 15px var(--h);font-stretch:88%;color:#fff;white-space:nowrap}
+.more{font-size:15px;color:var(--mut);padding:8px 0}
+.task{display:grid;grid-template-columns:24px 26px 1fr;gap:12px;align-items:start;padding:13px 0;border-bottom:1px solid var(--linha);cursor:pointer}
+.task:last-child{border:0}
+.task .ti{color:var(--tc);font-size:20px;text-align:center;line-height:1.1}
+.task .tg{font:700 15px/1.3 var(--h);color:var(--tc)}
+.task .tt{font-size:16.5px;line-height:1.42;margin-top:1px}
+.task.done{opacity:.5}
+.task.rel{--tc:var(--lucia)}.task.perde{--tc:var(--alerta)}.task.grana{--tc:var(--grana)}.task.fit{--tc:var(--jason)}.task.side{--tc:#b79cff}.task.info{--tc:var(--mut)}
+.fx{font-size:15.5px;color:#e6e4ea;margin-top:6px}
+.fx .fl{font-weight:800;color:#fff;margin-top:8px}
+.fx ol{margin:3px 0 0;padding-left:20px}.fx li{margin:4px 0}
+
+/* ---------- roteiro e ajuda ---------- */
+.ph{padding:0 18px 12px;border-top:1px solid var(--linha)}
+.ph .dot{float:left;font-size:24px;margin:15px 14px 0 0;color:var(--sol)}
+.ph.full .dot{color:var(--grana)}
+.ph .hd{padding:13px 0 8px}
+.ph .hd .t{font:800 21px/1.15 var(--h);font-stretch:80%}
+.ph .hd .q{font-size:14.5px;color:var(--mut)}
+.ph .hd .pc{float:right;color:var(--mut);font-weight:700;font-size:16px}
+.stp{display:grid;grid-template-columns:24px 1fr;gap:13px;padding:9px 0;clear:both}
+.stp .tx{font-size:16px;line-height:1.4}
+.stp.done .tx{color:#8b8992}
+.sis{border-top:1px solid var(--linha);padding:15px 18px}
+.sis .sh{display:flex;gap:14px;align-items:center}
+.sis .sh .ic{font-size:26px;color:var(--sol);width:30px;text-align:center}
+.sis .sh b{font:800 22px/1.15 var(--h);font-stretch:80%;display:block}
+.sis .sh small{color:var(--mut);font-size:14.5px}
+.sis ul{margin:8px 0 0;padding-left:20px}
+.sis li{font-size:16px;color:#e0dee5;margin:8px 0}.sis li::marker{color:var(--mut)}
+.sis.flash{background:var(--p3)}
+.rmk{position:relative}
+.rnum{position:absolute;top:-8px;right:-9px;background:#fff;color:#0c0c10;font:800 12px/19px var(--h);min-width:19px;height:19px;border-radius:10px;text-align:center;padding:0 4px;box-shadow:0 1px 4px #000}
+#zoomimg{position:fixed;inset:0;background:#000e;display:none;place-items:center;z-index:9999;cursor:zoom-out}
+#zoomimg img{max-width:94vw;max-height:94vh}
+</style>
+<link rel="stylesheet" href="pausa.css?v=20261215zn">
+</head>
+<body>
+<div id="map"></div><div id="mira"></div>
+<div id="top">
+  <div id="hora"></div>
+  <div id="tabs"><kbd>Q</kbd>
+    <button data-g="jl">Jason e Lucia</button><button data-g="mapa" class="on">Mapa</button><button data-g="cat">Catálogo</button><button data-g="resumo">Resumo</button><button data-g="segredos">Segredos</button><button data-g="prog">Progresso</button>
+  <kbd>E</kbd></div>
+  <div class="acoes"><button id="where">Onde parei</button><button id="exp">Salvar backup</button><button id="imp">Restaurar backup</button><input type="file" id="impf" accept=".json" hidden></div>
+</div>
+<div id="rail"></div>
+<div id="cartaz"></div>
+<div id="doca">
+  <aside id="side"><div class="tools"><input type="search" id="q" placeholder="Buscar"><label><input type="checkbox" id="pend"> Só pendentes</label></div><div id="list"></div></aside>
+  <div id="drawer"><div id="dhead"></div><div class="abas" id="dabas"></div><div id="dbody"></div><div id="dfoot"></div></div>
+</div>
+<div id="numeros"><div>História<b id="pm">0</b></div><div>Conquistas<b id="pa">0</b></div><div>Colecionáveis<b id="pc">…</b></div></div>
+<div id="lugar"></div><div id="objetivo"></div>
+<div id="cmds"></div>
+<div id="credit">Mapa: <a href="https://map.gtadb.org" target="_blank" style="color:inherit">gtadb.org</a> (CC BY 4.0). Locais e fotos: <a href="https://github.com/fbritoferreira/gta6" target="_blank" style="color:inherit">Open GTA 6 Map</a> (CC BY 4.0). Fotos das missões: <a href="https://gtahubmap.com" target="_blank" style="color:inherit">GTA Hub Map</a>. Uso pessoal, não oficial</div>
+<div id="zoomimg"><img alt=""></div>
+
+<script src="mapa3d.js?v=20261215zn"></script>
+<script src="predios3d.js?v=20261215zn"></script>
+<script src="furtivo.js?v=20261215zn"></script>
+<script src="detalhes.js?v=20261215zn"></script>
+<script src="segredos.js?v=20261215zn"></script>
+<script src="historias.js?v=20261215zn"></script>
+<script src="catalogo.js?v=20261215zn"></script>
+<script src="prazos.js?v=20261215zn"></script>
+<script src="invasao.js?v=20261215zn"></script>
+<script src="distritos.js?v=20261215zn"></script>
+<script src="historia.js?v=20261215zn"></script>
+<script>
+const RAW='https://raw.githubusercontent.com/fbritoferreira/gta6/HEAD/public/';
+const ST=Object.assign({m:{},a:{},f:{},s:{},sm:{},c:{},r:{},e:{},p:{},on:[]},JSON.parse(localStorage.getItem('gta6guia')||'{}'));
+const persist=()=>localStorage.setItem('gta6guia',JSON.stringify(ST));
+const save=()=>{persist();stats();};
+let LOC=[],KINDS=[],tab='m',sel=null,R=31.25; // 1 unidade do mapa ≈ 32 m
+const HUB={1:'Casa do Jason',2:'Starlet Motel',3:'Bayside',4:'Y Hotel',5:'Tequesta Retreat'};
+const escK=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// emoji dos dados -> ícone de linha (Lucide)
+const esc=s=>escK(txPT(s));
+const ICO={'🔫':'crosshair','⛔':'octagon-alert','🚗':'car','🚙':'car','💰':'banknote','💵':'banknote','🏦':'landmark','❤️':'heart','🔨':'hammer','📞':'phone','🏍️':'bike','🏆':'trophy','📚':'book-open','💾':'save','🧘':'flower-2','🏨':'building-2','👽':'sparkles','🏁':'flag','💉':'syringe','🎬':'clapperboard','⭐':'star','★':'star','🌴':'tree-palm','🌆':'building','🏝️':'waves','🏠':'house','🥃':'martini','🦜':'bird','🤿':'anchor','👕':'shirt','🧥':'shirt','👔':'shirt','🛒':'shopping-cart','💐':'flower','📿':'gem','💈':'scissors','📦':'package','🍺':'beer','💬':'message-circle','🕶️':'glasses','📋':'clipboard-list','🔍':'search','🐈':'cat','🔧':'wrench','💃':'music','🎶':'music','🦌':'squirrel','🍓':'cherry','🎱':'circle-dot','⚠':'triangle-alert','💪':'dumbbell','🏋️':'dumbbell','💻':'laptop','🗿':'gem','⏳':'hourglass','🎒':'backpack','✅':'circle-check','🎉':'party-popper','✈️':'plane','🚨':'siren','🔒':'lock','🤝':'handshake','🗣️':'message-square','🌀':'tornado','🗝️':'key-round'};
+const ic=n=>`<i class="icon-${n}" aria-hidden="true"></i>`,icE=e=>ICO[e]?ic(ICO[e]):e;
+
+// ---------- mapa (motor em mapa3d.js) ----------
+const L={divIcon:o=>o,marker:(p,o)=>new Mapa.Marca(p,o),layerGroup:()=>new Mapa.Grupo(),latLngBounds:p=>({p,pad(){return this;}}),
+  circle:(p,o)=>new Mapa.Linha(Mapa.circulo(p,o.radius),{color:o.color,weight:3}),polyline:(c,o)=>new Mapa.Linha(c,o)};
+const ll=Mapa.ll,map={flyTo:(p,z)=>Mapa.voar(p,z),flyToBounds:(b,o)=>Mapa.enquadrar(b.p,(o&&o.maxZoom)||5),closePopup:()=>Mapa.fechaCartao()};
+
+const slug=t=>t.toLowerCase().replace(/'/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const PIN_ALIAS={'basketball-hoop':'basketball','fishing-spot':'fishing','message-in-a-bottle':'message-bottle','unique-playlist':'playlist','1010-mural':'mural','weapon-pickup':'weapon-spawn','parachuting':'base-jump'};
+const PINS=new Set("ahol-street-art ammu-nation arcade atm bank bar base-jump basketball book-swap bus-stop car-meet car-wash cinema clothing collectible-card convenience-store drone-race easter-egg electronics ev-charger fence fire-station fishing footwear gang-operation garage gas-station golf gym haircut helipad hidden-package hospital hunting kitty-litter-lab knife-flight landmark liquor-store luxury-watch magazine marina message-bottle meteorite mini-golf mural nightclub pay-n-spray payday-loan playlist police-station pool public-transport race random-event safe safehouse scoop-container shooting-range smash-n-grab standout-vehicle street-food stunt-jump tattoo towable-atm treasure under-the-bridge vehicle-rental vehicle-request vehicle-spawn waink-curiosity waink-landmark waink-noflusher waink-sculpture weapon-spawn wyman-car yellow-loot-box".split(' '));
+function pinFor(o){if(/ card$/i.test(o.type||''))return 'collectible-card';let s=slug(o.type||'');if(s in PIN_ALIAS)s=PIN_ALIAS[s];return s&&PINS.has(s)?s:null;}
+function kindInfo(k){return KINDS.find(x=>x.key===k)||{name:k,icon:'📍',colour:'#ffffff',group:'Other'};}
+function badge(o,cls=''){const p=pinFor(o),k=kindInfo(o.kind);
+  return `<span class="badge ${cls}" style="--c:${k.colour}">${p?`<img src="${RAW}icons/pins/${p}.webp" onerror="this.outerHTML='<span class=em>${k.icon}</span>'">`:`<span class="em">${k.icon}</span>`}</span>`;}
+const shot=o=>o&&o.screenshot?RAW+o.screenshot:null;
+
+// missões e paralelas no mapa
+const mLayer=L.layerGroup().addTo(map),nearLayer=L.layerGroup().addTo(map);
+const CORP={J:'#4fd1c5',L:'#ff5c9a',B:'#ffb25e'};
+// missões que o save não confirma não travam a próxima quando você já passou delas
+const nextIdx=()=>M.findIndex((m,i)=>!ST.m[i]&&!(ST.sv&&typeof SV_SEM!=='undefined'&&SV_SEM.has(i)&&M.some((x,j)=>j>i&&ST.m[j])));
+const posM=m=>m.l&&P[m.l]?P[m.l]:null;
+function drawMissions(){mLayer.clearLayers();const used={},nx=nextIdx();
+  M.forEach((m,i)=>{const p=posM(m)||(i===nx?P[HUB[m.c]]:null);if(!p||!visivelM(i))return;const n=(used[m.l]=(used[m.l]||0)+1)-1,a=n*2.4,r=n?2+n*.9:0;
+    const dn=!!ST.m[i],cp=nx>=0?M[nx].c:5,sz=dn?18:i===nx?42:m.c!==cp?22:32;
+    const ic=L.divIcon({className:'',iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],html:`<div class="mpin ${dn?'done':i===nx?'next':m.c!==cp?'longe':''}" ${dn||i===nx?'':`style="--pc:${CORP[m.p]||'#c9c7d0'}"`}>${i+1}</div>`});
+    L.marker(ll(p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r),{icon:ic,zIndexOffset:i===nx?5:dn?0:2,title:`${i+1}. ${tituloM(i)}`}).addTo(mLayer).on('click',()=>openM(i));});
+  S.forEach((s,i)=>{const p=P[s.l];if(!p||!visivelS(s,i))return;
+    const ic=L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],html:`<div class="mpin ${ST.s[i]?'done':'side'}">${s.sf?'?':'★'}</div>`});
+    L.marker(ll(p[0]+7,p[1]-5),{icon:ic,zIndexOffset:1,title:s.n}).addTo(mLayer).on('click',()=>openS(i));});}
+
+// itens
+const layers={};
+function locPop(o){const f=!!ST.f[o.id],ft=fotoItem(o),s=ft&&ft.u;
+  return `<div class="pop">${s?`<div class="hero" style="background-image:url('${s}')" onclick="zoomImg('${s}')"></div>${ft.d?`<div class="cred">Foto do mesmo lugar, a ${ft.d} m</div>`:''}`:'<div class="cred">Sem foto confirmada deste lugar</div>'}<div class="in">
+  <div style="display:flex;gap:10px;align-items:center">${badge(o,'sm')}<div><h3>${escK(nomeItem(o))}</h3><div class="ty">${escK(tipoPT(o.type))}${o.area?' · '+escK(o.area):''}</div></div></div>
+  ${FIX[o.id]?`<p style="color:#ffd0d0"><b style="color:var(--red)">${FIX[o.id].a||FIX[o.id].d?'Some depois — '+esc(fixWhen(FIX[o.id])):'Atenção'}</b></p>${fixHTML(FIX[o.id])}`:desc(o)?`<p>${escK(desc(o))}</p>`:''}${FIX[o.id]?'':senhaHTML(o)}${o.edition?`<p><i>Só na edição ${esc(o.edition)}</i></p>`:''}
+  ${o.kind==='loot'?caixaHTML():''}${PASSOS[o.kind]&&!FIX[o.id]?`<button class="como" onclick="openItem('${o.id}')">Como pegar</button>`:''}<button class="${f?'ok':''}" onclick="toggleF('${o.id}')">${f?'Já peguei':'Marcar como feito'}</button></div></div>`;}
+function itemMarker(o){const ic=L.divIcon({className:ST.f[o.id]?'found':'',iconSize:[32,32],iconAnchor:[16,16],html:badge(o)});
+  return L.marker(ll(o.x,o.y),{icon:ic,title:nomeItem(o)}).bindPopup(()=>locPop(o),{maxWidth:370,minWidth:360});}
+const icoDe=o=>{const p=pinFor(o),k=kindInfo(o.kind),f=!!ST.f[o.id];return {id:(p||k.icon)+k.colour+(f?'-ok':''),img:p&&`${RAW}icons/pins/${p}.webp`,em:k.icon,cor:k.colour,feito:f};};
+const abreItem=id=>{const o=LOC.find(x=>x.id===id);if(o)openItem(id,0);};
+function setKind(k,on){Mapa.tiraCategoria(k);delete layers[k];
+  if(on){const pend=document.getElementById('pend').checked;layers[k]=1;Mapa.categoria(k,LOC.filter(o=>o.kind===k&&visivel(o)&&!(pend&&ST.f[o.id])).map(o=>({id:o.id,p:ll(o.x,o.y),n:nomeItem(o),ic:icoDe(o)})),abreItem);if(!ST.on.includes(k))ST.on.push(k);}
+  else ST.on=ST.on.filter(x=>x!==k);persist();comandos();}
+function limpaIcones(){Object.keys(layers).forEach(k=>setKind(k,false));nearLayer.clearLayers();routeLayer.clearLayers();Mapa.fechaCartao();render();tiraCat();}
+window.zoomImg=s=>{const z=document.getElementById('zoomimg');z.querySelector('img').src=s;z.style.display='grid';};
+document.getElementById('zoomimg').onclick=e=>e.currentTarget.style.display='none';
+window.toggleF=id=>{ST.f[id]=!ST.f[id];if(!ST.f[id])delete ST.f[id];save();const o=LOC.find(x=>x.id===id);if(layers[o.kind])setKind(o.kind,true);agora();map.closePopup();if(sel)refreshDrawer();render();};
+
+// ---------- gaveta ----------
+const $d=document.getElementById('drawer'),$dh=document.getElementById('dhead'),$db=document.getElementById('dbody');
+const $da=document.getElementById('dabas'),$df=document.getElementById('dfoot');let ABA=0;
+// monta o painel: paineis=[[nome,quantidade,html]], rodape=html, novo=volta para a primeira aba
+function painel(paineis,rodape,novo){paineis=paineis.filter(x=>x[2]);if(novo||ABA>=paineis.length)ABA=0;
+  $da.innerHTML=paineis.length>1?paineis.map(([n,q],k)=>`<button class="${k===ABA?'on':''}" data-aba="${k}">${n}${q?`<span class="q">${q}</span>`:''}</button>`).join(''):'';
+  $db.innerHTML=paineis.map(([,,h],k)=>`<div class="pane" ${k===ABA?'':'hidden'}>${h}</div>`).join('');
+  $df.innerHTML=rodape||'';$db.scrollTop=0;$d.classList.add('open');arruma();}
+$da.onclick=e=>{const b=e.target.closest('[data-aba]');if(!b)return;ABA=+b.dataset.aba;[...$da.children].forEach((x,k)=>x.classList.toggle('on',k===ABA));[...$db.children].forEach((x,k)=>x.hidden=k!==ABA);$db.scrollTop=0;};
+window.passo=(el,k)=>{ST.p[k]=!ST.p[k];if(!ST.p[k])delete ST.p[k];el.classList.toggle('ok',!!ST.p[k]);persist();};
+function closeD(){$d.classList.remove('open');sel=null;drawMissions();arruma();nearLayer.clearLayers();routeLayer.clearLayers();render();}
+const who=p=>p==='J'?'<span class="who J">Jason</span>':p==='L'?'<span class="who L">Lucia</span>':p==='B'?'<span class="who B">Jason e Lucia</span>':'';
+function heroFor(p){ // foto de referência mais próxima do local
+  if(!LOC.length||!p)return '';let best=null,bd=1e9;
+  for(const o of LOC){if(!o.screenshot||['vehicle','event','weapon','clothing'].includes(o.kind))continue;const d=Math.hypot(o.x-p[0],o.y-p[1]);if(d<bd){bd=d;best=o;}}
+  return best&&bd<3?`url('${shot(best)}')`:'';}
+function nearbyHTML(p,label){
+  if(!LOC.length)return '<div class="sec"><h5>Perto daqui</h5><div class="note">Carregando locais…</div></div>';
+  const items=LOC.map(o=>({o,d:Math.hypot(o.x-p[0],o.y-p[1])})).filter(x=>x.d<=R&&!ST.f[x.o.id]&&(FIX[x.o.id]?fixOpen(FIX[x.o.id]):!MISS.test(x.o.description||''))).sort((a,b)=>a.d-b.d);
+  const groups=[['Grana e loot',GRANA],['Colecionáveis',COLEC],['Atividades',ATIV]];
+  const inG=items.filter(x=>[...GRANA,...COLEC,...ATIV].includes(x.o.kind));
+  let h=`<div class="sec"><div class="near-h"><h5 style="margin:0">O que falta pegar por perto</h5><select id="rsel">
+    ${[[15.625,'500 m'],[31.25,'1 km'],[62.5,'2 km'],[93.75,'3 km']].map(([v,t])=>`<option value="${v}" ${v==R?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="note" style="padding:4px 0 10px">Em volta de <b style="color:#fff">${esc(label)}</b>. Clique num item para ir até ele.</div>
+    <button class="btn" id="shownear" style="width:100%">Mostrar os ${inG.length} no mapa</button>`;
+  groups.forEach(([g,ks])=>{const its=items.filter(x=>ks.includes(x.o.kind));if(!its.length)return;
+    h+=`<div class="ng"><div class="gh"><span>${g}</span><span>${its.length}</span></div>`;
+    its.slice(0,10).forEach(x=>{const s=shot(x.o);
+      h+=`<div class="ni" data-id="${x.o.id}"><div class="thumb" style="${s?`background-image:url('${s}')`:''}">${badge(x.o)}</div><div><div class="nn">${escK(nomeItem(x.o))}</div><div class="nt">${escK(tipoPT(x.o.type))}</div>${desc(x.o)?`<div class="nt">${escK(curto(desc(x.o)))}</div>`:''}</div><div class="dist">${Math.round(x.d*32)} m</div></div>`;});
+    if(its.length>10)h+=`<div class="more">+ ${its.length-10} — use o botão acima para ver todos no mapa</div>`;h+='</div>';});
+  if(!inG.length)h+='<div class="box ok"><b>Área limpa</b>Nada pendente neste raio. Aumente o raio ou siga para a próxima missão.</div>';
+  return h+'</div>';}
+function wireNear(p){
+  const rs=document.getElementById('rsel');if(rs)rs.onchange=()=>{R=+rs.value;refreshDrawer();};
+  const circ=()=>L.circle(ll(...p),{radius:R,color:'#ff3f9f',weight:2,dashArray:'6 6',fillOpacity:.05}).addTo(nearLayer);
+  const sb=document.getElementById('shownear');if(sb)sb.onclick=()=>{nearLayer.clearLayers();circ();
+    LOC.filter(o=>Math.hypot(o.x-p[0],o.y-p[1])<=R&&!ST.f[o.id]&&[...GRANA,...COLEC,...ATIV].includes(o.kind)).forEach(o=>itemMarker(o).addTo(nearLayer));map.flyTo(ll(...p),4);};
+  $db.querySelectorAll('.ni').forEach(n=>n.onclick=()=>{const o=LOC.find(x=>x.id===n.dataset.id);nearLayer.clearLayers();circ();
+    const mk=itemMarker(o).addTo(nearLayer);map.flyTo(ll(o.x,o.y),5.4);setTimeout(()=>mk.openPopup(),950);});}
+function setHead(p,k,title,meta,orig,foto){const bg=foto??heroFor(p);$dh.style.backgroundImage=bg||'linear-gradient(120deg,#4a4368,#8a5f9c)';
+  $dh.innerHTML=`<button class="volta" onclick="paraLista()">Ver lista</button><button class="x" onclick="fechaTudo()" aria-label="Fechar painel">${ic('x')}</button><div class="k">${k}</div><h2>${esc(title)}</h2>${orig?`<div class="orig">No jogo em inglês: ${escK(orig)}</div>`:''}<div class="meta">${meta}</div>`;}
+function openM(i,fly=true){sel={t:'m',i};drawMissions();routeLayer.clearLayers();const m=M[i],p=posM(m)||P[HUB[m.c]],done=!!ST.m[i];
+  const ach=A.filter(a=>a[5]&&a[5].m===m.n).map(a=>a[0]);
+  setHead(p,`Missão ${i+1}, capítulo ${m.c}: ${escK(CHPT[m.c])}`,tituloM(i),`${who(m.p)}${m.l?`<span class="who">${ic('map-pin')}${esc(m.l)}</span>`:''}${ach.map(a=>`<span class="who tro">${ic('trophy')}${esc(a)}</span>`).join('')}`,tituloM(i)!==m.n?m.n:'',fotoM(i));
+  const rod=`<button class="nav" ${i?'':'disabled'} onclick="openM(${i-1})" aria-label="Missão anterior">${ic('chevron-left')}</button><button class="donebtn ${done?'ok':''}" onclick="toggleM(${i})">${done?'Concluída. Desmarcar?':'Concluir missão'}</button><button class="nav" ${i<M.length-1?'':'disabled'} onclick="openM(${i+1})" aria-label="Próxima missão">${ic('chevron-right')}</button>`;
+  let h=`<div class="sec"><div class="lead">${esc(m.r)}</div>${m.x?`<div class="box warn"><b>Atenção</b>${esc(m.x)}</div>`:''}${avisoMissao(i)}</div>
+   <div class="sec">${galeria(i)}${detHTML(i)}<details class="curta"><summary>Versão curta</summary><ol class="steps">${(m.s||[]).map((x,k)=>`<li class="${ST.p[i+'-'+k]?'ok':''}" onclick="passo(this,'${i}-${k}')"><span>${esc(x)}</span></li>`).join('')}</ol></details>
+   ${m.e?`<div class="box ch"><b>Escolhas</b>${esc(m.e)}</div>`:''}
+   ${m.d?`<div class="box tip"><b>Dica</b>${esc(m.d)}</div>`:''}</div>`;
+  {const l=liberaHTML(i);if(l)h+=`<div class="sec">${l}</div>`;}
+  if(!m.l)h+=`<div class="note">Local não informado pelas fontes — “Perto daqui” usa a base do capítulo (${HUB[m.c]}).</div>`;
+  let h2='',q2=0;const prev=i>0?M[i-1].n:null,pv=prev?(ENTRE[prev]||[]).map((x,k)=>[prev,k,x]).filter(([a,k])=>!ST.e[a+'|'+k]):[];
+  q2=pv.length;if(pv.length)h2+=`<div class="sec"><h5>Liberado depois de ${esc(prev)}</h5>${pv.map(([a,k,x])=>taskHTML(a,k,x)).join('')}</div>`;
+  {const lo=Object.keys(FIX).filter(id=>!ST.f[id]&&!temPz(id)&&fixOpen(FIX[id],i)),pa=prazosAntes(i);
+    q2+=pa.length;if(pa.length)h2+=`<div class="sec"><h5>Some depois: faça antes</h5>${pa.map(prazoHTML).join('')}</div>`;
+    q2+=lo.length;if(lo.length)h2+=`<div class="sec"><div class="box warn"><b>Pegue agora — some depois</b>${lo.map(id=>{const o=LOC.find(x=>x.id===id);return `<div style="margin-top:8px"><b style="color:#fff">${esc(o?nomeItem(o):id)}</b> <span style="color:var(--mut)">(${esc(fixWhen(FIX[id]))})</span>${fixHTML(FIX[id])}${o?`<span class="lk" onclick="goItem('${id}')">Ver no mapa</span>`:''}</div>`;}).join('')}</div></div>`;}
+  painel([['Passo a passo',0,h],['Antes de ir',q2,h2],['Perto daqui',0,nearbyHTML(p,m.l||HUB[m.c])]],rod,fly);wireNear(p);
+  if(fly)map.flyTo(ll(...p),4);render();if(fly)verNaLista(i);}
+function openS(j,fly=true){sel={t:'s',i:j};const s=S[j],p=P[s.l]||P['Vice City'],done=!!ST.s[j];
+  setHead(p,`${s.sf?'Strangers & Freaks':'História paralela'} · ${esc(s.cap)}`,s.n,`<span class="who ${s.quem==='Jason'?'J':s.quem==='Lucia'?'L':'B'}">${esc(s.quem)}</span><span class="who">${ic('map-pin')}${esc(s.l)}</span>${s.ach?`<span class="who tro">${ic('trophy')}${esc(s.ach)}</span>`:''}`);
+  let h=`<div class="sec">${s.m.map((x,k)=>`<label class="stp ${ST.sm[j+'-'+k]?'done':''}"><input type="checkbox" data-sm="${j}-${k}" ${ST.sm[j+'-'+k]?'checked':''}><span class="tx">${escK(subPT(x)[0])}${subPT(x)[1]?`<br><span style="color:var(--mut);font-size:13.5px">${escK(subPT(x)[1])}</span>`:''}</span></label>`).join('')}
+   ${s.rec?`<div class="box ok"><b>Recompensa</b>${esc(s.rec)}</div>`:''}${s.sf?'<div class="box tip"><b>Strangers & Freaks</b>Esta linha conta para a conquista (precisa de 8).</div>':''}</div>`;
+  painel([['Missões',s.m.length,h],['Perto daqui',0,nearbyHTML(p,s.l)]],`<button class="donebtn ${done?'ok':''}" onclick="toggleS(${j})">${done?'Concluída. Desmarcar?':'Concluir história'}</button>`,fly);wireNear(p);
+  $db.querySelectorAll('[data-sm]').forEach(c=>c.onchange=()=>{ST.sm[c.dataset.sm]=c.checked;if(!c.checked)delete ST.sm[c.dataset.sm];save();c.closest('.stp').classList.toggle('done',c.checked);});
+  if(fly)map.flyTo(ll(...p),4);render();}
+function openArea(name,fly=true){sel={t:'p',i:name};const p=P[name];if(R<62.5)R=62.5;
+  setHead(p,'Limpeza de área',name,'<span class="who">Tudo o que falta pegar aqui</span>');
+  painel([['Perto daqui',0,nearbyHTML(p,name)]],'',fly);wireNear(p);if(fly)map.flyTo(ll(...p),3.4);}
+function refreshDrawer(){if(!sel)return;const top=$db.scrollTop;({m:openM,s:openS,p:openArea,b:openBreak,i:openItem,v:openG})[sel.t](sel.i,false);$db.scrollTop=top;}
+
+// ---------- intervalo entre missões: rota de grana e loot ----------
+const mI=n=>M.findIndex(m=>m.n===n);
+const desc=o=>{const d=(o&&o.description||'').trim().replace(/\s+/g,' ');return (typeof TR!=='undefined'&&TR[d])||d;};
+function nomeItem(o){if(o&&NOMES_EE[o.id])return NOMES_EE[o.id];const n=(o&&o.name||'').trim();return nomePT(n);}
+const fixHTML=f=>`<div class="fx"><div class="fl">Quando</div>${esc(f.quando)}<div class="fl">O que você ganha</div>${esc(f.ganha)}<div class="fl">Como pegar</div><ol>${f.passos.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`;
+function fixOpen(f,nx){if(!f)return false;if(nx===undefined)nx=nextIdx();if(nx<0)return false;
+  if(f.d)return nx===mI(f.d);if(f.a)return nx>mI(f.a)&&nx<=(f.ate?mI(f.ate):999);return false;}
+const fixWhen=f=>f.d?`durante ${f.d}`:f.a?(f.ate?`de ${f.a} até ${f.ate}`:`depois de ${f.a}`):'';
+const NOTA={safe:'Cofre — grana na hora',loot:'Caixa amarela — grana rápida',towatm:'Caixa eletrônico — precisa de guincho para rebocar',package:'Pacote escondido — grana (alguns pedem pé de cabra)',treasure:'Tesouro — só depois das 3 primeiras tarefas do Kenton',doubloon:'Dobrão — embaixo d’água, vá de barco',watch:'Relógio de luxo — venda no receptador',weapon:'Arma grátis — economiza na Ammu-Nation',scoop:'Contêiner SCOOP — loot variado',smash:'Assalto rápido — dá estrela, deixe por último',store:'Loja para assaltar — dá estrela, deixe por último',card:'Carta colecionável',flamingo:'Flamingo',meteorite:'Meteorito',magazine:'Revista — escaneie com o WAiNK',waink:'Escaneie com o WAiNK'};
+const MOMENTO={1:'Capítulo 1: a grana é curta e você vai precisar de US$ 15.000 no capítulo 2. Caixas amarelas e cofres valem a parada agora; os colecionáveis de Key Lento você pega no caminho.',
+ 2:'Capítulo 2: junte US$ 15.000 antes de Prepare for Vice City. Cofres e caixas eletrônicos rebocados são o jeito mais rápido.',
+ 3:'Capítulo 3: a grana já pesa menos — priorize o que some e a corrida do Yago, que tem tempo limite. Deposite o dinheiro no BuckMe.',
+ 4:'Capítulo 4: US$ 75.000 para o Abe logo no começo. Depois de VCIA Takedown os cofres do Yasmani pagam até US$ 200.000 cada — meta: Poupança em 500 mil (descontos) e 2 milhões para o melhor final.',
+ 5:'Capítulo 5: mais US$ 150.000 para o Abe. Para o melhor final, tenha US$ 2 milhões na Poupança, Hot Together e os dois com perfil Professional antes de escolher Proceed.'};
+const routeLayer=L.layerGroup().addTo(map);let RW=12.5,SHOWCOL=false;
+const MISS=/missable|only (available )?(during|while|in)|during the mission|before the mission ends|só (durante|na missão)/i;
+function valor(o){const t=(o.description||'')+' '+(o.name||'');let v=0;for(const m of t.matchAll(/\$\s?([\d.,]+)\s*(k|K|mil)?/g)){let n=parseFloat(m[1].replace(/,/g,''));if(m[2])n*=1000;if(n>v&&n<5e6)v=n;}return v;}
+const ehCorreio=o=>/mailbox/i.test(o.name||'');
+function prio(o){const v=valor(o);if(v)return v;if(o.kind==='safe')return /code|código|no code|unlocked/i.test(o.description||'')?900:600;
+  if(o.kind==='watch')return 2000;if(o.kind==='towatm')return 700;if(o.kind==='loot')return 300;if(ehCorreio(o))return 20;if(o.kind==='package')return 200;return 100;}
+const curto=t=>t.length<=130?t:t.slice(0,130).replace(/\s+\S*$/,'')+'…';
+const nota=o=>ehCorreio(o)?'Caixa de correio — chute para abrir, costuma ter pouco':(NOTA[o.kind]||tipoPT(o.type));
+const brl=v=>'US$ '+Math.round(v).toLocaleString('pt-BR');
+function seg(o,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],q=dx*dx+dy*dy;let t=q?((o.x-a[0])*dx+(o.y-a[1])*dy)/q:0;t=Math.max(0,Math.min(1,t));return{t,d:Math.hypot(o.x-a[0]-t*dx,o.y-a[1]-t*dy)};}
+// depois destas missões o jogo emenda na próxima: sem mundo aberto, sem loot
+const TRAVADO=new Set(['Sunset','Starting From Zero','Bird in the Hand','Taking Liberties','VC Baby','Doggie Bag','Protective Custody']);
+function openBreak(i,fly=true){sel={t:'b',i};const m=M[i],n=nextIdx(),nm=n>=0?M[n]:null;
+  const a=posM(m)||P[HUB[m.c]],b=nm?(posM(nm)||P[HUB[nm.c]]):a,km=(Math.hypot(b[0]-a[0],b[1]-a[1])*32/1000).toFixed(1);
+  const trav=TRAVADO.has(m.n)&&!!nm;
+  const pool=(trav?[]:LOC).filter(o=>!ST.f[o.id]&&(FIX[o.id]?fixOpen(FIX[o.id],n):!MISS.test(o.description||''))).map(o=>Object.assign({o,lost:fixOpen(FIX[o.id],n)},seg(o,a,b)));
+  const MON=GRANA.filter(k=>!['bank','payday','gang','kittylab','fence','weapon','smash','store'].includes(k)),COL=['card','flamingo','meteorite','magazine','waink','scoop','underwater','bottle','streetart','playlist','meditation'];
+  const lost=pool.filter(x=>x.lost).sort((p,q)=>p.t-q.t);
+  const moneyAll=pool.filter(x=>!x.lost&&x.d<=RW&&MON.includes(x.o.kind)).sort((p,q)=>prio(q.o)-prio(p.o));
+  const money=moneyAll.slice(0,10).sort((p,q)=>p.t-q.t),resto=moneyAll.slice(10);
+  const arms=pool.filter(x=>!x.lost&&x.d<=RW&&x.o.kind==='weapon').sort((p,q)=>p.t-q.t);
+  const col=pool.filter(x=>!x.lost&&x.d<=RW&&COL.includes(x.o.kind)).sort((p,q)=>p.t-q.t);
+  window._route={a,b,lost,money,arms,col:SHOWCOL?col:[]};
+  setHead(b,`Você terminou ${esc(m.n)}`,nm?`Antes de ${nm.n}`:'História concluída',trav?`<span class="who">${ic('lock')}Sem mundo aberto</span>`:`<span class="who">${ic('car')}${km} km até lá</span><span class="who din">${ic('banknote')}${moneyAll.length} de grana no caminho</span>${lost.length?`<span class="who some">${ic('hourglass')}${lost.length} some${lost.length>1?'m':''} depois</span>`:''}`,'',nm?fotoM(n):fotoM(i));
+  const row=(x,k)=>{const s=shot(x.o),where=x.t<.2?'no começo':x.t>.8?'perto da missão':'no meio do caminho';
+    return `<div class="ni ${x.lost?'lost':''}" data-id="${x.o.id}"><div class="thumb" style="${s?`background-image:url('${s}')`:''}">${badge(x.o)}</div><div><div class="nn"><span class="ord">${k}</span>${escK(nomeItem(x.o))}</div><div class="nt">${prio(x.o)>=1000&&valor(x.o)?`<b>${brl(valor(x.o))}</b> · `:''}${esc(nota(x.o))} · ${where}</div>${x.lost?fixHTML(FIX[x.o.id]):desc(x.o)?`<div class="nt">${escK(curto(desc(x.o)))}</div>`:''}</div><div class="dist">${x.lost&&FIX[x.o.id].d?'na missão':x.lost?'':x.d<1?'na rota':Math.round(x.d*32)+' m'}</div></div>`;};
+  let k=0;const rod=nm?`<button class="donebtn" onclick="openM(${n})">Ir para ${esc(nm.n)}</button>`:'';
+  const ag=ENTRE[m.n]||[],pl=n>=0&&!trav?pendLeft(n).filter(([mn])=>mn!==m.n):[];
+  let h=`<div class="sec"><div class="lead">${nm?`A próxima é <b>${esc(nm.n)}</b>${nm.l?`, em ${esc(nm.l)}`:''}. ${trav?'O jogo emenda nela: aqui não dá para sair pegando loot.':''}`:'Você terminou a história.'}</div></div>`;
+  if(ag.length)h+=`<div class="sec">${ag.map((x,k)=>taskHTML(m.n,k,x)).join('')}</div>`;
+  if(lost.length)h+=`<div class="sec"><div class="ng" style="margin-top:4px"><div class="gh"><span style="color:var(--red)">Pegue agora, some depois</span><span></span></div>${lost.slice(0,8).map(x=>row(x,++k)).join('')}</div></div>`;
+  h+=`<div class="sec">${liberaHTML(i)}<div class="box tip"><b>Foco deste capítulo</b>${esc(MOMENTO[(nm||m).c].replace(/^Capítulo \d: /,'').replace(/^./,c=>c.toUpperCase()))}</div></div>`;
+  const h2=pl.length?`<div class="sec">${pl.map(([mn,k,x])=>taskHTML(mn,k,x)).join('')}</div>`:'';
+  const qa=ag.filter((x,k)=>!ST.e[m.n+'|'+k]).length+lost.length;
+  if(trav){painel([['Fazer agora',qa,h]],rod,fly);routeLayer.clearLayers();nearLayer.clearLayers();render();return;}
+  let h3=`<div class="sec">
+   <div class="near-h"><h5 style="margin:0">No caminho, em ordem</h5><label>Desvio até <select id="rwsel">${[[6.25,'200 m'],[12.5,'400 m'],[25,'800 m'],[46.875,'1,5 km']].map(([v,t])=>`<option value="${v}" ${v==RW?'selected':''}>${t}</option>`).join('')}</select></label></div>
+   <button class="btn" id="showroute" style="width:100%;margin-top:10px">Mostrar rota no mapa</button>`;
+  h3+=`<div class="ng"><div class="gh"><span>${money.length>1?`As ${money.length} paradas que mais pagam`:'Grana'}</span><span>${moneyAll.length} no total</span></div>${money.length?money.map(x=>row(x,++k)).join(''):'<div class="more">Nada de grana pendente nesse trajeto. Aumente o desvio.</div>'}${resto.length?`<div class="more">Mais ${resto.length} de menor valor: ligue as categorias no Mapa para ver.</div>`:''}</div>`;
+  if(arms.length)h3+=`<div class="ng"><div class="gh"><span>Armas grátis</span><span>${arms.length}</span></div>${arms.slice(0,5).map(x=>row(x,++k)).join('')}</div>`;
+  h3+=`<div class="ng"><div class="gh"><span>Colecionáveis</span><span>${col.length}</span></div>${SHOWCOL?col.slice(0,10).map(x=>row(x,++k)).join('')+(col.length>10?`<div class="more">Mais ${col.length-10} no mapa</div>`:''):`<button class="btn" id="showcol" style="width:100%;margin-top:6px">Mostrar ${col.length} colecionáveis (para o 100%)</button>`}</div></div>`;
+  painel([['Fazer agora',qa,h],['Loot no caminho',money.length,h3],['Pendente',pl.length,h2]],rod,fly);
+  document.getElementById('rwsel').onchange=e=>{RW=+e.target.value;openBreak(i,false);};
+  document.getElementById('showroute').onclick=()=>drawRoute(true);
+  const sc=document.getElementById('showcol');if(sc)sc.onclick=()=>{SHOWCOL=true;openBreak(i,false);};
+  $db.querySelectorAll('.ni').forEach(el=>el.onclick=()=>{const mk=routeLayer._byId[el.dataset.id];const o=LOC.find(x=>x.id===el.dataset.id);map.flyTo(ll(o.x,o.y),5.4);setTimeout(()=>(mk||itemMarker(o).addTo(routeLayer)).openPopup(),950);});
+  drawRoute(fly);render();if(fly)verNaLista(n);}
+function drawRoute(fit){const r=window._route;if(!r)return;nearLayer.clearLayers();routeLayer.clearLayers();routeLayer._byId={};
+  L.polyline([ll(...r.a),ll(...r.b)],{color:'#ff3f9f',weight:6,opacity:.9,dashArray:'2 10',lineCap:'round'}).addTo(routeLayer);
+  let k=0;[...r.lost.slice(0,8),...r.money,...(r.arms||[]).slice(0,5),...r.col.slice(0,10)].forEach(x=>{k++;
+    const ic=L.divIcon({className:'',iconSize:[32,32],iconAnchor:[16,16],html:`<div class="rmk">${badge(x.o)}<span class="rnum">${k}</span></div>`});
+    routeLayer._byId[x.o.id]=L.marker(ll(x.o.x,x.o.y),{icon:ic,zIndexOffset:500}).bindPopup(()=>locPop(x.o),{maxWidth:370,minWidth:360}).addTo(routeLayer);});
+  if(fit){const pts=[ll(...r.a),ll(...r.b),...Object.values(routeLayer._byId).map(m=>m.getLatLng())];map.flyToBounds(L.latLngBounds(pts).pad(.15),{maxZoom:4.6});}}
+window.goItem=id=>openItem(id);
+const TPN={rel:'Relacionamento',perde:'Some depois',grana:'Grana',fit:'Academia / atributo',side:'Paralela',info:'Aviso'};
+function taskHTML(mn,k,x){const key=mn+'|'+k,d=!!ST.e[key];
+  return `<label class="task ${x.tp} ${d?'done':''}"><input type="checkbox" data-e="${escK(key)}" ${d?'checked':''}><span class="ti">${icE(x.i)}</span><span><span class="tg">${TPN[x.tp]}</span><div class="tt">${esc(x.t)}</div>${x.l?`<span class="lk" data-go="${escK(JSON.stringify(x.l))}">${x.l.sys?'Como funciona':x.l.s?'Abrir paralela':x.l.m?'Abrir missão':'Ver conquista'}</span>`:''}</span></label>`;}
+function pendLeft(i){ // tarefas importantes de missões anteriores do mesmo capítulo ainda abertas
+  const out=[];M.forEach((m,j)=>{if(j>=i||m.c!==M[i].c)return;(ENTRE[m.n]||[]).forEach((x,k)=>{if((x.tp==='rel'||x.tp==='perde')&&!ST.e[m.n+'|'+k])out.push([m.n,k,x]);});});return out;}
+document.getElementById('drawer').addEventListener('change',e=>{const k=e.target.dataset.e;if(k===undefined)return;ST.e[k]=e.target.checked;if(!e.target.checked)delete ST.e[k];save();e.target.closest('.task').classList.toggle('done',e.target.checked);render();});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;e.preventDefault();e.stopPropagation();goLink(JSON.parse(g.dataset.go));},true);
+window.closeD=closeD;window.openS=openS;
+window.toggleM=i=>{ST.m[i]=!ST.m[i];if(!ST.m[i])delete ST.m[i];save();atualizaMapa();
+  if(ST.m[i]){openBreak(i);return;}refreshDrawer();render();};
+window.toggleS=j=>{ST.s[j]=!ST.s[j];if(!ST.s[j])delete ST.s[j];save();atualizaMapa();refreshDrawer();render();};
+function goLink(l){if(!l)return;
+  if(l.sys){irPara('h');setTimeout(()=>{const c=$list.querySelector(`[data-sis="${l.sys}"]`);if(c){c.scrollIntoView({block:'start',behavior:'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600);}},50);return;}
+  if(l.m){const i=M.findIndex(m=>m.n===l.m);if(i>=0)openM(i);return;}
+  if(l.s){const j=S.findIndex(s=>s.n===l.s);if(j>=0)openS(j);return;}
+  if(l.p){openArea(l.p);return;}
+  if(l.a){const i=A.findIndex(a=>a[0]===l.a);if(i<0)return;const lk=A[i][5];
+    if(!lk){irPara('a');setTimeout(()=>$list.querySelector(`[data-ai="${i}"]`)?.scrollIntoView({block:'center'}),50);return;}
+    goLink(lk.m?{m:lk.m}:lk.p?{p:lk.p}:null)||showKinds(lk);return;}}
+function showKinds(lk){let pts=[];if(lk.k){lk.k.forEach(k=>setKind(k,true));pts=LOC.filter(o=>lk.k.includes(o.kind));}
+  if(lk.t){[...new Set(LOC.filter(o=>lk.t.includes(o.type)).map(o=>o.kind))].forEach(k=>setKind(k,true));pts=LOC.filter(o=>lk.t.includes(o.type));}
+  if(pts.length){closeD();body.classList.remove('lista');arruma();}if(pts.length)map.flyToBounds(L.latLngBounds(pts.map(o=>ll(o.x,o.y))).pad(.1));if(tab==='c')render();}
+window.showA=i=>{const lk=A[i][5];if(!lk)return;if(lk.m||lk.p)goLink(lk.m?{m:lk.m}:{p:lk.p});else showKinds(lk);};
+window.goR=(a,b)=>goLink(ROTEIRO[a].p[b].l);
+
+// ---------- lista ----------
+const $list=document.getElementById('list');const CAPS={};
+function verNaLista(i){if(i<0||!M[i])return;if(tab==='m'&&!CAPS[M[i].c]){CAPS[M[i].c]=true;render();}const el=$list.querySelector(`[data-m="${i}"]`);if(!el)return;
+  const a=el.getBoundingClientRect(),b=$list.getBoundingClientRect();if(a.top<b.top+90||a.bottom>b.bottom-10)$list.scrollTop+=a.top-b.top-b.height/3;}
+function render(){
+  const q=document.getElementById('q').value.toLowerCase(),pend=document.getElementById('pend').checked;let h='';
+  const has=(...a)=>!q||a.join(' ').toLowerCase().includes(q);
+  if(tab==='m'){const nx=nextIdx();
+    for(let c=1;c<=5;c++){const idx=M.map((m,i)=>i).filter(i=>M[i].c===c),d=idx.filter(i=>ST.m[i]).length;
+      const ab=q?true:CAPS[c]??(c===(nx>=0?M[nx].c:5));
+      h+=`<div class="chap" data-cap="${c}" data-ab="${ab?1:0}" title="${esc(CH_RESUMO[c])}"><div class="num">Capítulo ${c}</div><div class="nm">${escK(CHPT[c])}</div><span class="ct">${d}/${idx.length}${ic(ab?'chevron-up':'chevron-down')}</span>${ab?`<div class="pb"><i style="width:${100*d/idx.length}%"></i></div>`:''}</div>`;
+      if(ab)idx.forEach(i=>{const m=M[i];if(pend&&ST.m[i])return;if(!has(m.n,tituloM(i),m.r,m.l))return;
+        h+=`<div class="row ${ST.m[i]?'done':''} ${i===nx?'next':''} ${sel&&sel.t==='m'&&sel.i===i?'sel':''}" data-m="${i}"><input type="checkbox" ${ST.m[i]?'checked':''} data-cm="${i}">
+        <div><div class="t"><span class="nu">${i+1}</span> ${escK(tituloM(i))}${(()=>{const e=ENTRE[m.n]||[],l=e.filter((x,k)=>!ST.e[m.n+'|'+k]).length;return e.length&&ST.m[i]&&l?`<span class="xtra">${l} para fazer</span>`:'';})()}</div><div class="d">${esc(m.l||'Siga o marcador do jogo')}${tituloM(i)!==m.n?` · <span class="or">${escK(m.n)}</span>`:''}</div></div><div>${who(m.p)}</div></div>`;});}
+  }else if(tab==='s'){
+    h+='<div class="note">Histórias paralelas e Strangers & Freaks. As marcadas <b style="color:var(--pink)">S&F</b> contam para a conquista (precisa de 8).</div>';
+    S.forEach((s,j)=>{if(pend&&ST.s[j])return;if(!has(s.n,s.cap,s.m.join(' ')))return;
+      h+=`<div class="row ${ST.s[j]?'done':''} ${sel&&sel.t==='s'&&sel.i===j?'sel':''}" data-s="${j}"><input type="checkbox" ${ST.s[j]?'checked':''} data-cs="${j}">
+      <div><div class="t">${esc(s.n)}${s.sf?'<span class="hid" style="color:var(--pink)">S&F</span>':''}</div><div class="d">${esc(s.cap)} · ${s.m.length} missões · ${esc(s.l)}</div></div><div>${s.ach?`<span class="gs">${ic('trophy')}</span>`:''}</div></div>`;});
+  }else if(tab==='a'){
+    [['Visíveis',0],['Ocultas — história e segredos',1]].forEach(([g,hd])=>{const idx=A.map((a,i)=>i).filter(i=>A[i][4]===hd),d=idx.filter(i=>ST.a[i]).length;
+      h+=`<div class="chap"><span class="ct">${d}/${idx.length}</span><div class="nm">${g}</div></div>`;
+      idx.forEach(i=>{const a=A[i];if(pend&&ST.a[i])return;if(!has(a[0],a[2],a[3]))return;
+        const lk=a[5]&&a[5].k?LOC.filter(o=>a[5].k.includes(o.kind)):[];const prog=lk.length?` · no mapa: ${lk.filter(o=>ST.f[o.id]).length}/${lk.length}`:'';
+        h+=`<div class="row ${ST.a[i]?'done':''}" data-ai="${i}"><input type="checkbox" ${ST.a[i]?'checked':''} data-ca="${i}"><div><div class="t">${esc(a[0])}${a[4]?'<span class="hid">Oculta</span>':''}</div>
+        <div class="d">${esc(a[2])}${prog}${typeof progSave==='function'?progSave(i):''}</div><div class="howto">${esc(a[3])}</div>${a[5]?`<span class="lk" onclick="showA(${i})">${a[5].m?'Abrir missão':'Ver no mapa'}</span>`:''}</div><div class="gs">${a[1]}G</div></div>`;});});
+  }else if(tab==='c'){
+    if(!LOC.length){$list.innerHTML='<div class="note">Carregando locais…</div>';return;}
+    h+='<div class="note">Ligue as categorias para ver os ícones. Clique num ícone para ver a foto e marcar como feito.</div>';
+    const G=Object.fromEntries(Object.entries({Collectibles:'Colecionáveis',Activities:'Atividades',Crime:'Crimes e grana',Places:'Lugares',Other:'Outros'}).filter(([g])=>q||!grupo||g===grupo||(grupo==='Places'&&g==='Other')));
+    Object.keys(G).forEach(g=>{const ks=KINDS.filter(k=>(['loot','package','treasure','doubloon','watch','scoop','weapon'].includes(k.key)?'Crime':k.group)===g&&LOC.some(o=>o.kind===k.key)&&has(k.name,KPT[k.key]));if(!ks.length)return;h+=`<div class="grp">${G[g]}</div>`;
+      ks.forEach(k=>{const all=LOC.filter(o=>o.kind===k.key),d=all.filter(o=>ST.f[o.id]).length;if(pend&&d===all.length)return;const s=all.find(o=>pinFor(o))||all[0];
+        h+=`<label class="cat"><input type="checkbox" data-k="${k.key}" ${layers[k.key]?'checked':''}>${badge(s,'sm')}<span>${escK(KPT[k.key]||k.name)}</span><span class="n">${(()=>{const f=naHistoria()?all.filter(o=>!visivel(o)).length:0;return f?`<small>${f} ${f>1?'fechados':'fechado'}</small> `:'';})()}${d}/${all.length}</span></label>`;});});
+    const cards=[...new Set(LOC.filter(o=>o.kind==='card').map(o=>o.type))].filter(t=>/card$/.test(t)).sort();
+    if(q||!grupo||grupo==='Collectibles'){h+='<div class="grp">Coleções de cartas</div><div class="note" style="padding-top:0">3 completas = Don\'t Touch My Deck · 15 para o 100%. Clique para ver a coleção no mapa.</div>';
+    cards.forEach(t=>{const all=LOC.filter(o=>o.type===t),d=all.filter(o=>ST.f[o.id]).length;h+=`<div class="cat" data-ct="${escK(t)}"><span></span>${badge(all[0],'sm')}<span>${esc(t.replace(/ card$/,''))}</span><span class="n">${d}/${all.length}</span></div>`;});}
+  }else if(tab==='p'){
+    let last='';CEM.forEach(([g,t],i)=>{if(pend&&ST.c[i])return;if(!has(g,t))return;if(g!==last){h+=`<div class="grp">${g}</div>`;last=g;}
+      h+=`<label class="row ${ST.c[i]?'done':''}" style="grid-template-columns:22px 1fr"><input type="checkbox" data-cc="${i}" ${ST.c[i]?'checked':''}><div class="t" style="font-weight:600">${esc(t)}</div></label>`;});
+    h+='<div class="note">A lista oficial aparece no jogo em Progresso > Estatísticas > 100% depois da história. Nada dela se perde.</div>';
+  }else if(tab==='x'){h+=catalogoHTML(grupo,q,pend);
+  }else if(tab==='g'){h+=rotaHTML();
+  }else if(tab==='y'){h+=planoHTML();
+  }else if(tab==='z'){h+=garagemHTML(has,pend);
+  }else if(tab==='f'){h+=invasaoHTML(has,pend);
+  }else if(tab==='e'){h+=segredosHTML(has,pend);
+  }else if(tab==='v'){h+=eggsHTML(has,pend);
+  }else if(tab==='k'){h+=senhasHTML(has,pend);
+  }else if(tab==='h'){
+    h+='<div class="note">Como funcionam os sistemas do jogo. Fontes: KeenGamer, Space4Games, RaidDex, GTA Playbook, ConquestCapped, NiaMeowDB, DamnModz, GTA Hub Map, PowerPyx, GTABase, OutputLag, gta.guide, LeonidaStats, Game Rant. (?) = fonte única.</div>';
+    SIS.forEach(c=>{if(!has(c.t,c.b.join(' ')))return;h+=`<div class="sis" data-sis="${c.k}"><div class="sh"><span class="ic">${icE(c.i)}</span><span><b>${esc(c.t)}</b><small>${esc(c.q)}</small></span></div><ul>${c.b.map(x=>`<li>${bot(esc(x))}</li>`).join('')}</ul></div>`;});
+  }else{
+    h+='<div class="note">Siga as fases em ordem. O quadro "Faça antes que suma" mostra o que é só daquele capítulo e o prazo, contado pela missão em que você está.</div><div class="tl">';
+    ROTEIRO.forEach((f,a)=>{const ex=pzConta(a),tot=f.p.length+ex.length,dn=f.p.filter((x,b)=>ST.r[a+'-'+b]).length+ex.filter(pzFeito).length,full=dn===tot;
+      h+=`<div class="ph ${full?'full':''}"><div class="dot">${full?ic('circle-check'):icE(f.i)}</div><div class="hd"><span class="pc">${dn}/${tot}</span><div class="t">${esc(f.t)}</div><div class="q">${esc(f.q)}</div></div>`;
+      f.p.forEach((x,b)=>{if(pend&&ST.r[a+'-'+b])return;if(!has(x.t))return;const k=a+'-'+b;if(PZ_R.has(k))return;
+        h+=`<div class="stp ${ST.r[k]?'done':''}"><input type="checkbox" data-cr="${k}" ${ST.r[k]?'checked':''}><div class="tx">${esc(x.t)}${x.l?`<br><span class="lk" onclick="goR(${a},${b})">${x.l.sys?'Como funciona':x.l.m?'Abrir missão':x.l.s?'Abrir paralela':x.l.p?'Ver o que falta na área':'Ver conquista'}</span>`:''}</div></div>`;});
+      h+=prazosHTML(a,has,pend)+'</div>';});
+    h+='</div>';
+  }
+  $list.innerHTML=h;cartaz();}
+$list.addEventListener('click',e=>{const t=e.target;
+  const cp=t.closest('[data-cap]');if(cp){CAPS[cp.dataset.cap]=cp.dataset.ab!=='1';render();return;}
+  if(t.dataset.cm!==undefined){toggleM(+t.dataset.cm);return;}
+  if(t.dataset.cs!==undefined){toggleS(+t.dataset.cs);return;}
+  if(t.dataset.ca!==undefined){const i=+t.dataset.ca;ST.a[i]=!ST.a[i];if(!ST.a[i])delete ST.a[i];save();render();return;}
+  if(t.dataset.cc!==undefined){const i=+t.dataset.cc;ST.c[i]=t.checked;if(!t.checked)delete ST.c[i];save();render();return;}
+  if(t.dataset.cr!==undefined){const k=t.dataset.cr;ST.r[k]=t.checked;if(!t.checked)delete ST.r[k];save();render();return;}
+  if(t.dataset.k!==undefined){setKind(t.dataset.k,t.checked);return;}
+  if(t.dataset.sg!==undefined){const k=t.dataset.sg;ST.p[k]=t.checked;if(!t.checked)delete ST.p[k];save();render();return;}
+  const ni=t.closest('.ni');if(ni&&ni.dataset.id){openItem(ni.dataset.id);return;}
+  const ct=t.closest('[data-ct]');if(ct){const pts=LOC.filter(o=>o.type===ct.dataset.ct);nearLayer.clearLayers();pts.forEach(o=>itemMarker(o).addTo(nearLayer));map.flyToBounds(L.latLngBounds(pts.map(o=>ll(o.x,o.y))).pad(.1));return;}
+  if(t.closest('.lk'))return;
+  const r=t.closest('.row');if(!r)return;if(r.dataset.m!==undefined)openM(+r.dataset.m);if(r.dataset.s!==undefined)openS(+r.dataset.s);});
+
+document.getElementById('q').oninput=render;
+document.getElementById('pend').onchange=()=>{Object.keys(layers).forEach(k=>setKind(k,true));render();};
+document.getElementById('where').onclick=()=>{const n=nextIdx();irPara('m');if(n>0&&ST.m[n-1])openBreak(n-1);else if(n>=0)openM(n);if(n>=0){CAPS[M[n].c]=true;render();setTimeout(()=>$list.querySelector(`[data-m="${n}"]`)?.scrollIntoView({block:'center'}),50);}};
+function stats(){const md=Object.keys(ST.m).length,ad=Object.keys(ST.a).length;
+  pm.textContent=`${md}/${M.length}`;pa.textContent=`${ad}/${A.length}`;
+  const coll=LOC.filter(o=>COLEC.includes(o.kind)),cd=coll.filter(o=>ST.f[o.id]).length;pc.textContent=LOC.length?`${cd}/${coll.length}`:'…';}
+document.getElementById('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ST)],{type:'application/json'}));a.download='progresso-gta6.json';a.click();};
+document.getElementById('imp').onclick=()=>document.getElementById('impf').click();
+document.getElementById('impf').onchange=async e=>{const f=e.target.files[0];if(!f)return;Object.assign(ST,JSON.parse(await f.text()));save();drawMissions();agora();Object.keys(layers).forEach(k=>setKind(k,true));render();refreshDrawer();};
+
+// ---------- tela da pausa: abas, trilho de ícones, cartaz e comandos ----------
+const body=document.body;let grupo=null;
+const ABAS={jl:[['f','','eye-off','Invasão furtiva'],['h','','book-open','Como funciona']],cat:[...Object.entries(SECOES).map(([k,s])=>['x',k,s.i,s.n]),['z','','warehouse','Minha garagem']],
+  mapa:[['m','','flag','Missões'],['s','','star','Histórias paralelas'],['c','Crime','banknote','Crimes e grana'],['c','Collectibles','gem','Colecionáveis'],['c','Activities','dumbbell','Atividades'],['c','Places','map-pin','Lugares']],
+  resumo:[['r','','list-checks','Roteiro'],['y','','calendar-check','Plano da sessão'],['g','','route','Rota de dinheiro']],segredos:[['e','','egg','Histórias secretas'],['v','','map-pinned','Easter eggs no mapa'],['k','','key-round','Senhas dos roubos']],prog:[['a','','trophy','Conquistas'],['p','','percent','Lista do 100%']]};
+const ORD=[...document.querySelectorAll('#tabs button')].map(b=>b.dataset.g),abaDe=t=>ORD.find(g=>ABAS[g].some(x=>x[0]===t));
+let aba='mapa';
+function trilho(){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.g===aba));
+  document.getElementById('rail').innerHTML=ABAS[aba].map(([t,g,i,n])=>`<button data-t="${t}" data-gr="${g}" aria-label="${n}" class="${body.classList.contains('lista')&&t===tab&&(g||null)===grupo?'on':''}">${ic(i)}<span>${n}</span></button>`).join('');}
+// abre uma lista; g = grupo de categorias do mapa
+function irPara(t,g,rola){if(t!=='x')tiraCat();if(t!==tab||(g||null)!==grupo)PAGINA=60;tab=t;grupo=g||null;aba=abaDe(t);$d.classList.remove('open');sel=null;nearLayer.clearLayers();routeLayer.clearLayers();Mapa.fechaCartao();body.classList.add('lista');$list.scrollTop=0;render();arruma();if(rola)$list.scrollTop=rola;}
+let margemAtual=0;
+function arruma(){const det=$d.classList.contains('open');body.classList.toggle('det',det);body.classList.toggle('larga',!det&&body.classList.contains('lista')&&['h','r','a','p','e','v','k','x','f','z'].includes(tab));
+  trilho();const ab=det||body.classList.contains('lista'),w=ab?document.getElementById('doca').offsetLeft+document.getElementById('doca').offsetWidth:0;
+  if(w!==margemAtual){margemAtual=w;Mapa.margem({left:w});document.getElementById('mira').style.left=(w+(innerWidth-w)/2)+'px';}comandos();}
+window.paraLista=()=>{if(sel&&sel.t==='i'){if(VOLTAI){const v=VOLTAI;VOLTAI=null;({m:openM,s:openS,b:openBreak,v:openG})[v.t](v.i);}else irPara(tab,grupo,ROLAR);return;}if(sel&&sel.t==='v'){irPara(tab==='z'?'z':'x',grupo,ROLAR);return;}const t=sel&&sel.t==='s'?'s':'m',i=sel&&(sel.t==='b'?nextIdx():sel.i);nearLayer.clearLayers();routeLayer.clearLayers();irPara(t);if(t==='m')verNaLista(i);};
+window.fechaTudo=()=>{Mapa.fechaCartao();body.classList.remove('lista');if(aba!=='mapa'){aba='mapa';tab='m';grupo=null;}closeD();};
+const voltaMapa=fechaTudo;
+document.getElementById('rail').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('on')){fechaTudo();return;}irPara(b.dataset.t,b.dataset.gr);};
+function irAba(g){if(g==='mapa')voltaMapa();else irPara(ABAS[g][0][0],ABAS[g][0][1]);}
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(b)irAba(b.dataset.g);};
+function cartaz(){const n=nextIdx(),c=document.getElementById('cartaz'),ob=document.getElementById('objetivo');
+  if(n<0){c.innerHTML='<div class="in"><h2>História concluída</h2><p>Agora falta o 100%.</p><button onclick="irPara(\'p\')">Ver lista do 100%</button></div>';ob.innerHTML='';return;}
+  const m=M[n],p=posM(m)||P[HUB[m.c]],a=n>0&&ST.m[n-1],bg=fotoM(n)||heroFor(p);
+  c.innerHTML=`${bg?`<div class="ft" style="background-image:${bg.replace(/"/g,"'")}"></div>`:''}<div class="in"><div class="k">Próxima missão, ${n+1} de ${M.length}</div><h2>${escK(tituloM(n))}</h2>${tituloM(n)!==m.n?`<div class="or">No jogo em inglês: ${escK(m.n)}</div>`:''}<p>${esc(m.r)}</p>
+   ${a?`<button onclick="openBreak(${n-1})">O que fazer antes</button>`:''}<button onclick="openM(${n})">Passo a passo</button></div>${cartazAgora(n)}`;
+  ob.innerHTML=m.l?`Vá até <b>${escK(m.l)}</b> para começar a missão.`:'Siga o marcador da missão no jogo.';}
+const CMD=[['+ −','Zoom',()=>Mapa.gl.zoomIn()],['C','Centralizar na missão',()=>centra()],['V',()=>Mapa.tresD?'Ver em 2D':'Ver em 3D',()=>{Mapa.vista(!Mapa.tresD);comandos();}],
+  ['N',()=>Mapa.estilo==='day'?'Mapa noturno':'Mapa diurno',()=>{Mapa.pintar(Mapa.estilo==='day'?'night':'day');comandos();}],['L','Limpar ícones',()=>limpaIcones(),()=>CATON||Object.keys(layers).length>0],
+  ['Enter','Abrir missão',()=>document.getElementById('where').click(),()=>!body.classList.contains('lista')&&!$d.classList.contains('open')],['Esc','Fechar',()=>fechaTudo(),()=>body.classList.contains('lista')||$d.classList.contains('open')],['H',()=>ST.tudo?'Seguir a história':'Mostrar tudo',()=>trocaModo()]];
+function comandos(){document.getElementById('cmds').innerHTML=CMD.map(([k,n,f,se],i)=>se&&!se()?'':`<button data-i="${i}">${typeof n==='function'?n():n}<kbd class="${k.length>1?'l':''}">${k}</kbd></button>`).join('');}
+document.getElementById('cmds').onclick=e=>{const b=e.target.closest('button');if(b){CMD[b.dataset.i][2]();b.blur();}};
+function centra(){const n=nextIdx(),m=M[n<0?M.length-1:n];map.flyTo(ll(...(posM(m)||P[HUB[m.c]])),3.6);}
+addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;const z=document.getElementById('zoomimg');
+  if(e.key==='Escape'){if(z.style.display==='grid')z.style.display='none';else if(document.querySelector('.maplibregl-popup'))Mapa.fechaCartao();else voltaMapa();return;}
+  if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=='checkbox')return;
+  const k=e.key.toLowerCase(),i=ORD.indexOf(aba);
+  if(k==='q')irAba(ORD[(i+ORD.length-1)%ORD.length]);else if(k==='e')irAba(ORD[(i+1)%ORD.length]);else if(k==='c')centra();else if(k==='v')CMD[2][2]();else if(k==='n')CMD[3][2]();else if(k==='l')limpaIcones();else if(k==='h')trocaModo();
+  else if(e.target.closest('.maplibregl-map'))return;
+  else if(k==='+'||k==='=')Mapa.gl.zoomIn();else if(k==='-')Mapa.gl.zoomOut();else if(k==='enter'&&e.target===body&&CMD[5][3]())CMD[5][2]();});
+const hora=()=>document.getElementById('hora').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});hora();setInterval(hora,15000);
+function lugar(){const [x,y]=Mapa.inv(Mapa.gl.getCenter());let b='',d=1e9;for(const k in P){const q=Math.hypot(P[k][0]-x,P[k][1]-y);if(q<d){d=q;b=k;}}const e=document.getElementById('lugar');e.textContent=d<55?b:y>640?'Estreitos de Leonida':'Leonida';}
+Mapa.gl.on('moveend',lugar);addEventListener('resize',()=>{Mapa.gl.resize();margemAtual=-1;arruma();});
+
+drawMissions();render();stats();arruma();lugar();centra();
+Promise.all([fetch(RAW+'data/locations.json').then(r=>r.json()),fetch(RAW+'data/categories.json').then(r=>r.json())])
+ .then(([loc,cat])=>{LOC=loc.filter(o=>o.x!=null&&o.y!=null);KINDS=cat.kinds;ST.on.slice().forEach(k=>setKind(k,true));agora();render();stats();comandos();})
+ .catch(e=>{$list.insertAdjacentHTML('afterbegin',`<div class="note" style="color:#f88">Não consegui baixar os locais (${e}). Verifique a internet.</div>`);});
+</script>
+<script src="lesave.js?v=20261215zn"></script>
+</body>
+</html>

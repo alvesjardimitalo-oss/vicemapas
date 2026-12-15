@@ -1,0 +1,10 @@
+# cópias antigas
+backup-*/
+*.backup-antes-*
+# nunca subir saves nem progresso pessoal
+SARC*/
+saves/
+*.bin
+progresso-gta6*.json
+# não faz parte do guia
+image.png
