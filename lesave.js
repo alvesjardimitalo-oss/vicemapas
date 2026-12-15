@@ -92,7 +92,7 @@ async function svAcha(dir,prof=0,out=[]){ // pastas SARC0000..SARC0015
 async function svUltimo(slot){let v=-1,d=null;for await(const h of slot.values()){const m=h.kind==='directory'&&/^v(\d+)$/.exec(h.name);if(m&&+m[1]>v){v=+m[1];d=h;}}
   if(!d)return null;const f=await(await d.getFileHandle('0')).getFile();return {slot:slot.name.slice(0,8),v,f,t:f.lastModified};}
 async function svOlha(forca){
-  if(!SV.raiz||SV.lendo)return;SV.lendo=true;
+  if(!SV.raiz||SV.lendo||SV.solto)return;SV.lendo=true;
   try{
     if(!SV.slots.length||forca)SV.slots=await svAcha(SV.raiz);
     if(!SV.slots.length)throw Error('não achei save nessa pasta');
@@ -128,16 +128,19 @@ const svNum=([v,a,t])=>t==='%'?`${Math.floor(v)}%`:t==='$'?`US$ ${Math.round(v).
 const colSave=k=>{const c=ST.svCol&&ST.svCol[k];return c?`<small class="csv">save ${c[0]}/${c[1]}</small> `:'';};
 const progSave=i=>{const p=ST.svProg&&ST.svProg[i];return p&&!ST.a[i]?` · no seu save: ${svNum(p)}`:'';};
 
-async function svLiga(dir,guarda=true){SV.raiz=dir;SV.slots=[];SV.chave='';if(guarda)await svBD('readwrite',o=>o.put(dir,'raiz'));await svOlha(true);
+async function svLiga(dir,guarda=true){SV.solto=false;SV.raiz=dir;SV.slots=[];SV.chave='';if(guarda)await svBD('readwrite',o=>o.put(dir,'raiz'));await svOlha(true);
   if(SV.erro==='não achei save nessa pasta'){SV.raiz=null;svPinta();return;}
   clearInterval(SV.timer);SV.timer=setInterval(()=>svOlha(),10000);}
 async function svEscolhe(){if(!window.showDirectoryPicker){SV.erro='este navegador não abre pastas; use o Chrome ou o Edge';svPinta();return;}
   try{await svLiga(await showDirectoryPicker({id:'gta6save',mode:'read'}));}catch(e){if(e.name!=='AbortError'){SV.erro=e.message;svPinta();}}}
+// celular não abre pastas: lê um arquivo de save avulso
+function svArquivo(){const i=document.createElement('input');i.type='file';i.onchange=async()=>{const f=i.files[0];if(!f)return;
+  try{const r=await LeSave.ler(await f.arrayBuffer());SV.solto=true;SV.raiz='arquivo';SV.alvo={slot:'arquivo',v:0,t:f.lastModified};SV.lista=[];SV.erro='';svAplica(r);}catch(e){SV.erro='esse arquivo não é um save do jogo';}svPinta();};i.click();}
 async function svRetoma(){const h=SV.guardada;if(!h)return svEscolhe();try{if(await h.requestPermission({mode:'read'})==='granted')return svLiga(h,false);SV.erro='sem permissão para ler a pasta';}catch(e){SV.erro=e.message;}svPinta();}
-async function svDesliga(){clearInterval(SV.timer);SV.timer=0;SV.raiz=SV.guardada=null;SV.ult=null;SV.chave='';SV.erro='';await svBD('readwrite',o=>o.delete('raiz'));svPinta();}
+async function svDesliga(){clearInterval(SV.timer);SV.timer=0;SV.solto=false;SV.raiz=SV.guardada=null;SV.ult=null;SV.chave='';SV.erro='';await svBD('readwrite',o=>o.delete('raiz'));svPinta();}
 
 const svHora=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-const svNome=s=>s==='SARC0015'?'Salvamento automático':'Save manual '+(+s.slice(4)+1);
+const svNome=s=>s==='arquivo'?'Arquivo do save':s==='SARC0015'?'Salvamento automático':'Save manual '+(+s.slice(4)+1);
 const svBt=document.createElement('button');svBt.id='svbt';document.querySelector('#top .acoes').prepend(svBt);
 const svD=document.createElement('dialog');svD.id='svd';document.body.append(svD);
 svBt.onclick=()=>{svPinta();svD.showModal();};
@@ -147,17 +150,17 @@ function svPinta(){const on=!!SV.raiz&&!!SV.ult;svBt.classList.toggle('on',on&&!
   svD.innerHTML=`<button class="fx" data-v="fecha" aria-label="Fechar">×</button><h2>Ler meu save</h2>
    ${SV.erro?`<p class="er">Aviso: ${escK(SV.erro)}.</p>`:''}
    ${!on?`<p>O guia lê o seu save e marca sozinho as missões e conquistas feitas. Ele só lê, nunca altera o save.</p>
-     ${SV.guardada?`<button class="pr" data-v="retoma">Religar a pasta ${escK(SV.guardada.name)}</button><button data-v="pasta">Escolher outra pasta</button>`
+     ${!window.showDirectoryPicker?`<p>Este navegador não abre pastas. Escolha o arquivo do save, que se chama <b>0</b> e fica dentro da pasta da versão mais nova, por exemplo <b>SARC0015</b>.</p><p>Mais fácil: no PC, use <b>Salvar backup</b>, mande o arquivo para o celular e use <b>Restaurar backup</b> aqui.</p><button class="pr" data-v="arquivo">Escolher o arquivo</button>`:SV.guardada?`<button class="pr" data-v="retoma">Religar a pasta ${escK(SV.guardada.name)}</button><button data-v="pasta">Escolher outra pasta</button>`
       :`<p>Escolha a pasta de dados do emulador. No VODKA é a pasta <b>VodkaData</b>. Você também pode arrastar a pasta para cá.</p><button class="pr" data-v="pasta">Escolher a pasta</button>`}`
-   :`<p><b>${svNome(SV.alvo.slot)}</b>, gravado em ${svHora(SV.alvo.t)}. Confiro de novo a cada 10 segundos.</p>
+   :`<p><b>${svNome(SV.alvo.slot)}</b>, gravado em ${svHora(SV.alvo.t)}${SV.solto?'':'. Confiro de novo a cada 10 segundos'}.</p>
      <div class="nu3"><div>Missões<b>${r.missoes}</b></div><div>Conquistas<b>${Object.keys(r.a).length}</b></div><div>Pontos do mapa<b>${Object.keys(r.f).length}</b></div><div>Total do jogo<b>${Math.floor(r.total)}%</b></div></div>
      <details><summary>Colecionáveis no seu save</summary><ul class="cl">${Object.entries(r.col).map(([k,c])=>`<li>${escK(KPT[k]||k)}<b>${c[0]} de ${c[1]}</b></li>`).join('')}<li>Coleções de cartas<b>${Object.values(r.cartas).reduce((t,c)=>t+c[0],0)} de 480</b></li></ul><p>O save diz quantos você pegou, mas não em qual ponto do mapa. Quando uma coleção fecha, o guia marca todos os pontos dela.</p></details>
-     <label>Qual save usar <select><option value="">Sempre o mais recente</option>${SV.lista.slice().sort((a,b)=>a.slot<b.slot?-1:1).map(l=>`<option value="${l.slot}" ${ST.svSlot===l.slot?'selected':''}>${svNome(l.slot)}, ${svHora(l.t)}</option>`).join('')}</select></label>
+     ${SV.solto?'':`<label>Qual save usar <select><option value="">Sempre o mais recente</option>${SV.lista.slice().sort((a,b)=>a.slot<b.slot?-1:1).map(l=>`<option value="${l.slot}" ${ST.svSlot===l.slot?'selected':''}>${svNome(l.slot)}, ${svHora(l.t)}</option>`).join('')}</select></label>`}
      ${dif?`<p class="er">O guia tem marcas que não estão neste save: ${x.m.length} em missões, ${x.a.length} em conquistas, ${x.sm.length} em paralelas e ${x.f.length} no mapa.</p><button class="pr" data-v="igual">Deixar igual ao save</button>`:''}
      <details><summary>O que o save não confirma</summary><p>O jogo não grava a lista de conquistas no save. O guia calcula pelos contadores. Estas você marca à mão:</p><p>${manual.map(i=>escK(A[i][0])).join(', ')}.</p><p>Missões: ${[...SV_SEM].map(i=>escK(tituloM(i))).join(', ')}.</p></details>
-     <button data-v="pasta">Trocar de pasta</button><button data-v="desliga">Desligar</button>`}
+     ${SV.solto?'<button data-v="arquivo">Ler outro arquivo</button>':'<button data-v="pasta">Trocar de pasta</button>'}<button data-v="desliga">Desligar</button>`}
    ${localStorage.getItem('gta6guia-antes-save')?'<button data-v="desfaz">Desfazer "igual ao save"</button>':''}`;}
-svD.onclick=e=>{if(e.target===svD)return svD.close();const v=e.target.dataset&&e.target.dataset.v;if(v)({fecha:()=>svD.close(),pasta:svEscolhe,retoma:svRetoma,desliga:svDesliga,igual:svIgual,desfaz:svDesfaz})[v]();};
+svD.onclick=e=>{if(e.target===svD)return svD.close();const v=e.target.dataset&&e.target.dataset.v;if(v)({fecha:()=>svD.close(),pasta:svEscolhe,arquivo:svArquivo,retoma:svRetoma,desliga:svDesliga,igual:svIgual,desfaz:svDesfaz})[v]();};
 svD.onchange=e=>{if(e.target.tagName==='SELECT'){ST.svSlot=e.target.value;SV.chave='';svOlha();}};
 svD.addEventListener('keydown',e=>e.stopPropagation());
 svD.ondragover=e=>e.preventDefault();

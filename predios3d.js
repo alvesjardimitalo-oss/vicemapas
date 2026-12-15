@@ -204,7 +204,7 @@ const Cena=(()=>{
   E.atualiza=atualiza;
   E.luz=()=>{if(!E.viva)return;const n=noite();sol.intensity=n?.7:2.1;ceu.intensity=n?.9:2.3;ceu.color.set(n?'#6a6fb5':'#ffffff');ceu.groundColor.set(n?'#2a2348':'#b9c4d6');matN.color.set('#7f7ab8');matT.color.set(n?'#6a67a0':'#ffffff');matL.color.set(n?'#2c2748':'#8096ba');
     for(const[k,g]of PR)solta(g);PR.clear();atualiza();};
-  E.ver=on=>{vivo=on;if(!on)for(const g of PR.values())if(g)g.visible=false;etiquetas();gl.triggerRepaint();atualiza();};
+  E.ver=on=>{vivo=on;if(!E.viva){if(on)liga();return;}if(!on)for(const g of PR.values())if(g)g.visible=false;etiquetas();gl.triggerRepaint();atualiza();};
 
   // nomes dos lugares desenhados
   const mk=[];function etiquetas(){const z=Mapa.zoom(),on=z>4.9&&Mapa.tresD;mk.forEach(m=>{const d=m.e.style.display;const q=on?'':'none';if(d!==q)m.e.style.display=q;});}
@@ -213,10 +213,12 @@ const Cena=(()=>{
   const camada={id:'cena3d',type:'custom',renderingMode:'3d',
     onAdd(_,g){ren=new T.WebGLRenderer({canvas:gl.getCanvas(),context:g,antialias:true});ren.autoClear=false;ren.outputColorSpace=T.SRGBColorSpace;},
     render(g,mat){const zz=Mapa.zoom();if(!vivo||zz<3.1)return;const sobe=Math.min(1,(zz-3.1)/.9),al=Math.max(.02,sobe*sobe*(3-2*sobe));predG.scale.z=al;modG.scale.z=al;modG.visible=zz>3.7;const m=new T.Matrix4().fromArray(mat.defaultProjectionData?mat.defaultProjectionData.mainMatrix:mat),l=new T.Matrix4().makeTranslation(mc.x,mc.y,0).scale(new T.Vector3(esc,-esc,esc));cam.projectionMatrix=m.multiply(l);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();ren.resetState();ren.render(cena,cam);ren.resetState();}};
-  Mapa.quandoPronto(async()=>{try{T=await import('https://unpkg.com/three@0.160.0/build/three.module.min.js');}catch(e){console.warn('three.js não carregou; usando os blocos simples',e);return;}
+  // o 3D só é baixado quando a pessoa usa a vista 3D
+  let ligando=false;const liga=async()=>{if(ligando)return;ligando=true;try{T=await import('https://unpkg.com/three@0.160.0/build/three.module.min.js');}catch(e){console.warn('three.js não carregou; usando os blocos simples',e);ligando=false;return;}
     cena=new T.Scene();cam=new T.Camera();sol=new T.DirectionalLight('#fff4e0',2);sol.position.set(-.45,-.75,1);ceu=new T.HemisphereLight('#ffffff','#b9c4d6',2);cena.add(sol,ceu);
     texJ=texJanelas();matL=new T.LineBasicMaterial({color:'#6f84ad'});matP=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});matT=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});matN=new T.MeshLambertMaterial({map:texJ,vertexColors:true,side:T.DoubleSide,emissive:'#ffffff',emissiveMap:texLuz()});predG=new T.Group();cena.add(predG);matM=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
     try{await document.fonts.load('40px "Bebas Neue"');}catch(e){}
-    modG=desenhaModelos();cena.add(modG);gl.addLayer(camada);E.viva=true;E.luz();poeEtiquetas();Mapa.refaz();let t;gl.on('moveend',()=>{clearTimeout(t);t=setTimeout(atualiza,90);});});
+    modG=desenhaModelos();cena.add(modG);gl.addLayer(camada);E.viva=true;E.luz();poeEtiquetas();Mapa.refaz();let t;gl.on('moveend',()=>{clearTimeout(t);t=setTimeout(atualiza,90);});};
+  Mapa.quandoPronto(()=>{if(Mapa.tresD)liga();});
   return E;
 })();

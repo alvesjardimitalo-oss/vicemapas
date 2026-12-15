@@ -2,18 +2,20 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#262238">
+<script>const CEL=matchMedia("(max-width:820px),(max-height:500px)"),DEITADO=matchMedia("(max-height:500px) and (orientation:landscape)");</script>
 <title>GTA VI — Guia de Leonida</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="https://unpkg.com/lucide-static@0.460.0/font/lucide.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="dados.js?v=20261215zp"></script>
-<script src="traducao.js?v=20261215zp"></script>
-<script src="nomes.js?v=20261215zp"></script>
-<script src="icones.js?v=20261215zp"></script>
-<script src="itenssave.js?v=20261215zp"></script>
+<script src="dados.js?v=20261215zu"></script>
+<script src="traducao.js?v=20261215zu"></script>
+<script src="nomes.js?v=20261215zu"></script>
+<script src="icones.js?v=20261215zu"></script>
+<script src="itenssave.js?v=20261215zu"></script>
 <style>
 :root{
   --jason:#4fd1c5;--lucia:#ff5c9a;--dupla:#ffb25e;--grana:#86d993;--alerta:#ff6b5e;--sol:#ffc861;
@@ -183,7 +185,8 @@ input[type=checkbox]:checked:after{content:"";width:6px;height:11px;border:solid
 #zoomimg{position:fixed;inset:0;background:#000e;display:none;place-items:center;z-index:9999;cursor:zoom-out}
 #zoomimg img{max-width:94vw;max-height:94vh}
 </style>
-<link rel="stylesheet" href="pausa.css?v=20261215zp">
+<link rel="stylesheet" href="pausa.css?v=20261215zu">
+<link rel="stylesheet" href="celular.css?v=20261215zu">
 </head>
 <body>
 <div id="map"></div><div id="mira"></div>
@@ -192,31 +195,33 @@ input[type=checkbox]:checked:after{content:"";width:6px;height:11px;border:solid
   <div id="tabs"><kbd>Q</kbd>
     <button data-g="jl">Jason e Lucia</button><button data-g="mapa" class="on">Mapa</button><button data-g="cat">Catálogo</button><button data-g="resumo">Resumo</button><button data-g="segredos">Segredos</button><button data-g="prog">Progresso</button>
   <kbd>E</kbd></div>
+  <button id="menu" aria-label="Mais opções" aria-expanded="false"><i class="icon-ellipsis-vertical" aria-hidden="true"></i></button>
   <div class="acoes"><button id="where">Onde parei</button><button id="exp">Salvar backup</button><button id="imp">Restaurar backup</button><input type="file" id="impf" accept=".json" hidden></div>
 </div>
 <div id="rail"></div>
 <div id="cartaz"></div>
 <div id="doca">
+  <button id="puxa" aria-label="Abrir ou baixar o painel"></button>
   <aside id="side"><div class="tools"><input type="search" id="q" placeholder="Buscar"><label><input type="checkbox" id="pend"> Só pendentes</label></div><div id="list"></div></aside>
   <div id="drawer"><div id="dhead"></div><div class="abas" id="dabas"></div><div id="dbody"></div><div id="dfoot"></div></div>
 </div>
 <div id="numeros"><div>História<b id="pm">0</b></div><div>Conquistas<b id="pa">0</b></div><div>Colecionáveis<b id="pc">…</b></div></div>
 <div id="lugar"></div><div id="objetivo"></div>
 <div id="cmds"></div>
-<div id="credit">Mapa: <a href="https://map.gtadb.org" target="_blank" style="color:inherit">gtadb.org</a> (CC BY 4.0). Locais, ícones e fotos: <a href="https://github.com/fbritoferreira/gta6" target="_blank" style="color:inherit">Open GTA 6 Map</a> (CC BY 4.0). Fotos das missões: <a href="https://gtahubmap.com" target="_blank" style="color:inherit">GTA Hub Map</a>. Uso pessoal, não oficial</div>
+<div id="credit">Mapa: <a href="https://map.gtadb.org" target="_blank" style="color:inherit">gtadb.org</a><span class="lg"> (CC BY 4.0)</span>. Locais<span class="lg">, ícones e fotos</span>: <a href="https://github.com/fbritoferreira/gta6" target="_blank" style="color:inherit">Open GTA 6 Map</a> (CC BY 4.0). Fotos<span class="lg"> das missões</span>: <a href="https://gtahubmap.com" target="_blank" style="color:inherit">GTA Hub Map</a><span class="lg">. Uso pessoal, não oficial</span></div>
 <div id="zoomimg"><img alt=""></div>
 
-<script src="mapa3d.js?v=20261215zp"></script>
-<script src="predios3d.js?v=20261215zp"></script>
-<script src="furtivo.js?v=20261215zp"></script>
-<script src="detalhes.js?v=20261215zp"></script>
-<script src="segredos.js?v=20261215zp"></script>
-<script src="historias.js?v=20261215zp"></script>
-<script src="catalogo.js?v=20261215zp"></script>
-<script src="prazos.js?v=20261215zp"></script>
-<script src="invasao.js?v=20261215zp"></script>
-<script src="distritos.js?v=20261215zp"></script>
-<script src="historia.js?v=20261215zp"></script>
+<script src="mapa3d.js?v=20261215zu"></script>
+<script src="predios3d.js?v=20261215zu"></script>
+<script src="furtivo.js?v=20261215zu"></script>
+<script src="detalhes.js?v=20261215zu"></script>
+<script src="segredos.js?v=20261215zu"></script>
+<script src="historias.js?v=20261215zu"></script>
+<script src="catalogo.js?v=20261215zu"></script>
+<script src="prazos.js?v=20261215zu"></script>
+<script src="invasao.js?v=20261215zu"></script>
+<script src="distritos.js?v=20261215zu"></script>
+<script src="historia.js?v=20261215zu"></script>
 <script>
 const RAW='https://raw.githubusercontent.com/fbritoferreira/gta6/HEAD/public/';
 const ST=Object.assign({m:{},a:{},f:{},s:{},sm:{},c:{},r:{},e:{},p:{},on:[]},JSON.parse(localStorage.getItem('gta6guia')||'{}'));
@@ -535,13 +540,27 @@ const ABAS={jl:[['f','','eye-off','Invasão furtiva'],['h','','book-open','Como 
 const ORD=[...document.querySelectorAll('#tabs button')].map(b=>b.dataset.g),abaDe=t=>ORD.find(g=>ABAS[g].some(x=>x[0]===t));
 let aba='mapa';
 function trilho(){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.g===aba));
-  document.getElementById('rail').innerHTML=ABAS[aba].map(([t,g,i,n])=>`<button data-t="${t}" data-gr="${g}" aria-label="${n}" class="${body.classList.contains('lista')&&t===tab&&(g||null)===grupo?'on':''}">${ic(i)}<span>${n}</span></button>`).join('');}
+  document.getElementById('rail').innerHTML=ABAS[aba].map(([t,g,i,n])=>`<button data-t="${t}" data-gr="${g}" aria-label="${n}" class="${body.classList.contains('lista')&&t===tab&&(g||null)===grupo?'on':''}">${ic(i)}<span>${n}</span></button>`).join('');abaVisivel();}
 // abre uma lista; g = grupo de categorias do mapa
 function irPara(t,g,rola){if(t!=='x')tiraCat();if(t!==tab||(g||null)!==grupo)PAGINA=60;tab=t;grupo=g||null;aba=abaDe(t);$d.classList.remove('open');sel=null;nearLayer.clearLayers();routeLayer.clearLayers();Mapa.fechaCartao();body.classList.add('lista');$list.scrollTop=0;render();arruma();if(rola)$list.scrollTop=rola;}
 let margemAtual=0;
+// no celular o painel vem de baixo: o mapa se ajeita na parte que sobra
+function margemCel(ab){const meia=ab&&!body.classList.contains('cheia')&&(body.classList.contains('det')||body.classList.contains('meia')),c=document.getElementById('cartaz');
+  const b=Math.round(meia?innerHeight*.56:ab?innerHeight*.4:Math.min(c.offsetHeight+20,innerHeight*.42)),k='c'+b;if(k!==margemAtual){margemAtual=k;Mapa.margem({top:100,bottom:b});}}
+const puxa=document.getElementById('puxa');
+function altura(cheia){if(body.classList.contains('det'))body.classList.toggle('cheia',cheia);else body.classList.toggle('meia',!cheia);arruma();}
+{let y0=null;const cheia=()=>body.classList.contains('det')?body.classList.contains('cheia'):!body.classList.contains('meia');
+  // o gesto é todo nosso: sem isso o navegador engole o primeiro toque depois de arrastar
+  puxa.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  puxa.onpointerdown=e=>{y0=e.clientY;puxa.setPointerCapture(e.pointerId);};puxa.onpointercancel=()=>{y0=null;};
+  puxa.onpointerup=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;if(Math.abs(d)<24)altura(!cheia());else if(d<0)altura(true);else if(cheia())altura(false);else fechaTudo();};
+  puxa.onclick=e=>{if(!e.detail)altura(!cheia());};} // teclado
+{const mn=document.getElementById('menu'),abre=v=>{body.classList.toggle('menu',v);mn.setAttribute('aria-expanded',v);};mn.onclick=e=>{e.stopPropagation();abre(!body.classList.contains('menu'));};
+  document.addEventListener('click',()=>abre(false));document.getElementById('map').addEventListener('pointerdown',()=>abre(false));}
 function arruma(){const det=$d.classList.contains('open');body.classList.toggle('det',det);body.classList.toggle('larga',!det&&body.classList.contains('lista')&&['h','r','a','p','e','v','k','x','f','z'].includes(tab));
-  trilho();const ab=det||body.classList.contains('lista'),w=ab?document.getElementById('doca').offsetLeft+document.getElementById('doca').offsetWidth:0;
+  trilho();if(!det)body.classList.remove('cheia');if(!body.classList.contains('lista'))body.classList.remove('meia');const ab=det||body.classList.contains('lista');if(CEL.matches&&!DEITADO.matches){margemCel(ab);comandos();return;}const w=ab?document.getElementById('doca').offsetLeft+document.getElementById('doca').offsetWidth:0;
   if(w!==margemAtual){margemAtual=w;Mapa.margem({left:w});document.getElementById('mira').style.left=(w+(innerWidth-w)/2)+'px';}comandos();}
+function abaVisivel(){if(CEL.matches)document.querySelectorAll('#tabs .on,#rail .on').forEach(b=>{const p=b.parentElement;p.scrollLeft=b.offsetLeft-(p.clientWidth-b.offsetWidth)/2;});}
 window.paraLista=()=>{if(sel&&sel.t==='i'){if(VOLTAI){const v=VOLTAI;VOLTAI=null;({m:openM,s:openS,b:openBreak,v:openG})[v.t](v.i);}else irPara(tab,grupo,ROLAR);return;}if(sel&&sel.t==='v'){irPara(tab==='z'?'z':'x',grupo,ROLAR);return;}const t=sel&&sel.t==='s'?'s':'m',i=sel&&(sel.t==='b'?nextIdx():sel.i);nearLayer.clearLayers();routeLayer.clearLayers();irPara(t);if(t==='m')verNaLista(i);};
 window.fechaTudo=()=>{Mapa.fechaCartao();body.classList.remove('lista');if(aba!=='mapa'){aba='mapa';tab='m';grupo=null;}closeD();};
 const voltaMapa=fechaTudo;
@@ -557,7 +576,8 @@ function cartaz(){const n=nextIdx(),c=document.getElementById('cartaz'),ob=docum
 const CMD=[['+ −','Zoom',()=>Mapa.gl.zoomIn()],['C','Centralizar na missão',()=>centra()],['V',()=>Mapa.tresD?'Ver em 2D':'Ver em 3D',()=>{Mapa.vista(!Mapa.tresD);comandos();}],
   ['N',()=>Mapa.estilo==='day'?'Mapa noturno':'Mapa diurno',()=>{Mapa.pintar(Mapa.estilo==='day'?'night':'day');comandos();}],['L','Limpar ícones',()=>limpaIcones(),()=>CATON||Object.keys(layers).length>0],
   ['Enter','Abrir missão',()=>document.getElementById('where').click(),()=>!body.classList.contains('lista')&&!$d.classList.contains('open')],['Esc','Fechar',()=>fechaTudo(),()=>body.classList.contains('lista')||$d.classList.contains('open')],['H',()=>ST.tudo?'Seguir a história':'Mostrar tudo',()=>trocaModo()]];
-function comandos(){document.getElementById('cmds').innerHTML=CMD.map(([k,n,f,se],i)=>se&&!se()?'':`<button data-i="${i}">${typeof n==='function'?n():n}<kbd class="${k.length>1?'l':''}">${k}</kbd></button>`).join('');}
+const CIC=['','crosshair','box','moon','eraser','','','eye'];
+function comandos(){document.getElementById('cmds').innerHTML=CMD.map(([k,n,f,se],i)=>se&&!se()?'':`<button data-i="${i}" class="${CIC[i]?'':'so-pc'}" aria-label="${typeof n==='function'?n():n}"><span class="ci">${i===2&&Mapa.tresD?ic('map'):i===3&&Mapa.estilo==='night'?ic('sun'):CIC[i]?ic(CIC[i]):''}</span><span class="ct">${typeof n==='function'?n():n}</span><kbd class="${k.length>1?'l':''}">${k}</kbd></button>`).join('');}
 document.getElementById('cmds').onclick=e=>{const b=e.target.closest('button');if(b){CMD[b.dataset.i][2]();b.blur();}};
 function centra(){const n=nextIdx(),m=M[n<0?M.length-1:n];map.flyTo(ll(...(posM(m)||P[HUB[m.c]])),3.6);}
 addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;const z=document.getElementById('zoomimg');
@@ -569,13 +589,13 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;const z=
   else if(k==='+'||k==='=')Mapa.gl.zoomIn();else if(k==='-')Mapa.gl.zoomOut();else if(k==='enter'&&e.target===body&&CMD[5][3]())CMD[5][2]();});
 const hora=()=>document.getElementById('hora').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});hora();setInterval(hora,15000);
 function lugar(){const [x,y]=Mapa.inv(Mapa.gl.getCenter());let b='',d=1e9;for(const k in P){const q=Math.hypot(P[k][0]-x,P[k][1]-y);if(q<d){d=q;b=k;}}const e=document.getElementById('lugar');e.textContent=d<55?b:y>640?'Estreitos de Leonida':'Leonida';}
-Mapa.gl.on('moveend',lugar);addEventListener('resize',()=>{Mapa.gl.resize();margemAtual=-1;arruma();});
+Mapa.gl.on('moveend',lugar);let larguraAnt=innerWidth;addEventListener('resize',()=>{if(CEL.matches&&innerWidth===larguraAnt&&/^(INPUT|SELECT)$/.test(document.activeElement?.tagName))return;larguraAnt=innerWidth;Mapa.gl.resize();margemAtual=-1;arruma();});
 
 drawMissions();render();stats();arruma();lugar();centra();
 Promise.all([fetch(RAW+'data/locations.json').then(r=>r.json()),fetch(RAW+'data/categories.json').then(r=>r.json())])
  .then(([loc,cat])=>{LOC=loc.filter(o=>o.x!=null&&o.y!=null);KINDS=cat.kinds;ST.on.slice().forEach(k=>setKind(k,true));agora();render();stats();comandos();})
  .catch(e=>{$list.insertAdjacentHTML('afterbegin',`<div class="note" style="color:#f88">Não consegui baixar os locais (${e}). Verifique a internet.</div>`);});
 </script>
-<script src="lesave.js?v=20261215zp"></script>
+<script src="lesave.js?v=20261215zu"></script>
 </body>
 </html>

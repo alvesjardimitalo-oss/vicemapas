@@ -1,6 +1,9 @@
 // Motor do mapa da pausa: MapLibre (câmera 2D/3D), peças do mapa repintadas com as cores do jogo e prédios em 3D.
 // O mundo do guia (0..1024, 1 unidade = 32 m) fica num pedaço pequeno perto do equador para a escala ser constante.
 const Mapa=(()=>{
+  // Safari antigo (antes do 16.4) não tem OffscreenCanvas: usa um canvas comum
+  const SEMOFF=typeof OffscreenCanvas==='undefined';if(SEMOFF)window.OffscreenCanvas=function(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+  const LEVE=CEL.matches||matchMedia('(pointer:coarse)').matches,GUARDA=LEVE?48:420; // celular: menos memória e mapa em 2D até a pessoa pedir 3D
   const Z0=11,ESC=39135.76/32768; // zoom do guia + 11 = zoom do MapLibre; metros do jogo -> metros do mapa
   // peças do mapa da pausa (gtadb.org, CC BY 4.0), copiadas do repositório do projeto no GitHub, numa versão fixa
   const RAWT='https://raw.githubusercontent.com/rolux/gtadb.org/b1dcf103283475a78c4eabff15eb7718c4d3e0bc/maps/tiles/6/day/',ZM=6;
@@ -44,7 +47,7 @@ const Mapa=(()=>{
     if(!r||x<r[0][0]||x>r[1][0]||y<r[0][1]||y>r[1][1])p=Promise.resolve(null);
     else p=busca(z,x,y).then(b=>b&&createImageBitmap(new Blob([b]))).then(im=>{if(!im)return null;
       const c=new OffscreenCanvas(256,256).getContext('2d',{willReadFrequently:true});c.drawImage(im,0,0,256,256);return c.getImageData(0,0,256,256).data;}).catch(()=>{cache.delete(k);return null;});
-    cache.set(k,p);if(cache.size>420)cache.delete(cache.keys().next().value);return p;}
+    cache.set(k,p);if(cache.size>GUARDA)cache.delete(cache.keys().next().value);return p;}
   // recorte de classes com margem m (px) em volta: junta as peças vizinhas para a borda não falhar
   async function classes(z,px,py,n,m,suave){const N=n+2*m,c=new Uint8Array(N*N),cr=new Uint8Array(N*N*3),lu=new Uint8Array(N*N),x0=px-m,y0=py-m;
     const ts=[];for(let a=Math.floor(x0/256);a<=Math.floor((x0+N-1)/256);a++)for(let b=Math.floor(y0/256);b<=Math.floor((y0+N-1)/256);b++)ts.push([a,b,peca(z,a,b)]);
@@ -104,12 +107,12 @@ const Mapa=(()=>{
       a[o]=r*f;a[o+1]=g*f;a[o+2]=b*f;a[o+3]=255;}}
     return im;}
   // o desenho das peças roda em processos paralelos, para a câmera não engasgar; se o navegador não deixar, faz aqui mesmo
-  const OBR=(()=>{try{const cod=`const RAWT=${JSON.stringify(RAWT)},ZM=${ZM},FX=${JSON.stringify(FX)},PERTO=${JSON.stringify(PERTO)},LONGE=${JSON.stringify(LONGE)},cores=${cores},MED=${JSON.stringify(MED)},cache=new Map();
+  const OBR=(()=>{if(SEMOFF)return null;try{const cod=`const GUARDA=${GUARDA},RAWT=${JSON.stringify(RAWT)},ZM=${ZM},FX=${JSON.stringify(FX)},PERTO=${JSON.stringify(PERTO)},LONGE=${JSON.stringify(LONGE)},cores=${cores},MED=${JSON.stringify(MED)},cache=new Map();
     ${classe};${peca};${classes};${limpa};${nitida};
     const esperando=new Map();let np=0;const busca=(z,x,y)=>new Promise((ok,no)=>{esperando.set(++np,[ok,no]);postMessage(['peca',np,[z,x,y]]);});
     onmessage=async e=>{const[i,q,a]=e.data;if(i==='peca'){const p=esperando.get(q);esperando.delete(q);a===false?p[1](new Error('peca')):p[0](a);return;}try{if(q==='n'){const im=await nitida(...a),b=im&&await createImageBitmap(im);postMessage([i,b],b?[b]:[]);}else{const r=await classes(...a);postMessage([i,r],r?[r.c.buffer,r.lu.buffer]:[]);}}catch(x){postMessage([i,null,String(x)]);}};`;
     const u=URL.createObjectURL(new Blob([cod],{type:'text/javascript'})),esp=new Map();let id=0;
-    const ws=Array.from({length:Math.max(2,Math.min(6,(navigator.hardwareConcurrency||4)-2))},()=>{const w=new Worker(u);w.fila=0;w.onmessage=e=>{const[i,r,x]=e.data;if(i==='peca'){busca(...x).then(b=>w.postMessage(['peca',r,b]),()=>w.postMessage(['peca',r,false]));return;}const p=esp.get(i);esp.delete(i);w.fila--;x?p[1](new Error(x)):p[0](r);};w.onerror=()=>{w.ruim=true;for(const[k,p]of esp)if(p[2]===w){esp.delete(k);p[1](new Error('worker'));}};return w;});
+    const ws=Array.from({length:LEVE?2:Math.max(2,Math.min(6,(navigator.hardwareConcurrency||4)-2))},()=>{const w=new Worker(u);w.fila=0;w.onmessage=e=>{const[i,r,x]=e.data;if(i==='peca'){busca(...x).then(b=>w.postMessage(['peca',r,b]),()=>w.postMessage(['peca',r,false]));return;}const p=esp.get(i);esp.delete(i);w.fila--;x?p[1](new Error(x)):p[0](r);};w.onerror=()=>{w.ruim=true;for(const[k,p]of esp)if(p[2]===w){esp.delete(k);p[1](new Error('worker'));}};return w;});
     return (q,a)=>new Promise((ok,no)=>{const w=ws.filter(w=>!w.ruim).sort((a,b)=>a.fila-b.fila)[0];if(!w)return no(new Error('worker'));w.fila++;esp.set(++id,[ok,no,w]);w.postMessage([id,q,a]);});}catch(e){return null;}})();
   const pinta=async(...a)=>{if(OBR)try{return await OBR('n',a);}catch(e){}const im=await nitida(...a);return im&&createImageBitmap(im);};
   const lerClasses=async(...a)=>{if(OBR)try{return await OBR('c',a);}catch(e){}return classes(...a);};
@@ -118,11 +121,11 @@ const Mapa=(()=>{
     const c=new OffscreenCanvas(8,8),g=c.getContext('2d');g.fillStyle=fundo(est.slice(0,-2));g.fillRect(0,0,8,8);return {data:await createImageBitmap(c)};});
 
   // ---------- câmera ----------
-  let estilo=localStorage.getItem('gta6estilo')||'day',tresD=localStorage.getItem('gta6vista')!=='2d';
+  let estilo=localStorage.getItem('gta6estilo')||'day',tresD=(localStorage.getItem('gta6vista')||(LEVE?'2d':'3d'))!=='2d';
   // de longe o mapa é plano; ao dar zoom a câmera deita e os prédios sobem, como na pausa do jogo
   const inclina=z=>tresD?Math.max(0,Math.min(57,(z-Z0-1.2)*21)):0;
   const c0=ll(437,690),a=ll(0,0),b=ll(1024,1024);
-  const gl=new maplibregl.Map({container:'map',attributionControl:false,antialias:true,center:c0,zoom:Z0+3.5,pitch:inclina(Z0+3.5),minZoom:Z0-.2,maxZoom:Z0+8,maxPitch:60,
+  const gl=new maplibregl.Map({container:'map',attributionControl:false,antialias:!LEVE,pixelRatio:LEVE?Math.min(devicePixelRatio||1,2):undefined,maxTileCacheSize:LEVE?24:null,center:c0,zoom:Z0+3.5,pitch:inclina(Z0+3.5),minZoom:Z0-.2,maxZoom:Z0+8,maxPitch:60,
     maxBounds:[ll(-900,1900),ll(1900,-900)],fadeDuration:120,
     style:{version:8,light:{anchor:'map',position:[1.5,210,38],intensity:.46},
       sources:{base:{type:'raster',tiles:[`gta://${chave()}/{z}/{x}/{y}`],tileSize:256,minzoom:12,maxzoom:20,bounds:[a.lng,b.lat,b.lng,a.lat]},
@@ -146,7 +149,7 @@ const Mapa=(()=>{
   let pad={left:0,top:0,right:0,bottom:0};
   function voar(centro,z,ms=900){livre=false;gl.flyTo({center:centro,zoom:Math.min(z,6.8)+Z0,padding:pad,duration:ms});}
   function enquadrar(pts,zmax=5){const us=pts.map(p=>p.u||inv(p)),xs=us.map(u=>u[0]),ys=us.map(u=>u[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-    const W=innerWidth-pad.left-pad.right-160,H=innerHeight-pad.top-pad.bottom-220;
+    const W=Math.max(120,innerWidth-pad.left-pad.right-(LEVE?60:160)),H=Math.max(120,innerHeight-pad.top-pad.bottom-(LEVE?60:220));
     const z=Math.min(zmax,Math.log2(Math.min(W/Math.max(x1-x0,1),H/Math.max(y1-y0,1))));voar(ll((x0+x1)/2,(y0+y1)/2),Math.max(0,z));}
   function margem(p){pad=Object.assign({left:0,top:0,right:0,bottom:0},p);gl.easeTo({padding:pad,duration:260});}
 
@@ -256,7 +259,7 @@ const Mapa=(()=>{
   const dica=document.createElement('div');dica.id='dica';document.body.appendChild(dica);
   const mostra=(t,x,y)=>{dica.textContent=t;dica.style.transform=`translate(${x+20}px,${y-18}px)`;dica.classList.toggle('on',!!t);};
   gl.on('mousemove',e=>{const m=e.originalEvent.target.closest&&e.originalEvent.target.closest('.mk[data-n]'),s=m?null:sob(e);gl.getCanvas().style.cursor=m||s?'pointer':'';
-    mostra(m?m.dataset.n:s&&s[1]?s[1].n:'',e.originalEvent.clientX,e.originalEvent.clientY);});
+    if(LEVE)return;mostra(m?m.dataset.n:s&&s[1]?s[1].n:'',e.originalEvent.clientX,e.originalEvent.clientY);});
   document.getElementById('map').addEventListener('mouseleave',()=>mostra('',0,0));
 
   return {gl,ll,inv,zoom,ESC,Z0,classes:lerClasses,simplifica,endireita,angulo,cores:z=>cores(estilo,z),MED,quandoPronto:quando,refaz(){ultima='';predios();},voar,enquadrar,margem,vista,pintar,Grupo,Marca,Linha,circulo,cartao,fechaCartao,categoria,tiraCategoria,quando,
