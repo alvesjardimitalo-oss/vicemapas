@@ -1,4 +1,6 @@
-# Guia GTA 6
+# Vice Mapas: guia GTA 6
+
+Localização de todas as conquistas, easter eggs, recompensas, veículos e etc.
 
 Guia pessoal em português para jogar GTA 6, com a cara do mapa de pausa do jogo. Não é oficial e não é para venda.
 
