@@ -9,6 +9,9 @@ Guia pessoal em português para jogar GTA 6, com a cara do mapa de pausa do jogo
 - Avisos do que some depois de cada capítulo
 - Lê o seu save e marca sozinho missões, conquistas, lojas e bancos assaltados e bases de gangue limpas
 
+- **Meu jogo**: painel com a próxima missão, prazos, o que tem perto de onde você salvou e avisos a cada salvamento
+- **Marcar no jogo**: leva pontos do guia para o mapa do GTA, pelo save (em teste)
+
 ## Como usar
 
 Abra `guia.html` no Chrome ou no Edge. Precisa de internet para o mapa, os locais e as fotos. O progresso fica salvo no navegador.
@@ -21,11 +24,22 @@ Abra `guia.html` no Chrome ou no Edge. Precisa de internet para o mapa, os locai
 
 Na próxima vez que abrir o guia, clique em **Religar meu save**.
 
-O guia só lê o save, nunca grava nele, e nada sai do seu computador. O navegador não deixa abrir pastas dentro de `AppData`; nesse caso use uma cópia da pasta em outro lugar.
+Ler não altera o save, e nada sai do seu computador. O navegador não deixa abrir pastas dentro de `AppData`; nesse caso use uma cópia da pasta em outro lugar.
 
 O jogo não grava a lista de conquistas no save. O guia calcula pelos contadores (corridas, manobras, cofres, gangues e outros). O que não dá para confirmar fica para marcar à mão e aparece em "O que o save não confirma".
 
 Nos colecionáveis, o save diz quantos você pegou, mas não em qual ponto do mapa. O guia mostra essa contagem e marca todos os pontos quando a coleção fecha.
+
+## Marcar no jogo (em teste)
+
+Só no PC, com Chrome ou Edge e o save ligado.
+
+1. Em uma missão, item ou lugar, clique em **Marcar no jogo**. O botão direito no mapa marca qualquer ponto. São até 10.
+2. Feche o GTA.
+3. Em **Meu jogo**, clique em enviar, confirme que o jogo está fechado e clique em **Gravar no save**.
+4. Abra o jogo e carregue esse save.
+
+Antes de gravar, o guia copia o save para `VodkaData/guia-backup` e confere o arquivo novo. **Desfazer o último envio** volta o save, enquanto o jogo não tiver salvado por cima. O arquivo passa nas conferências, mas os pontos ainda não foram vistos dentro do jogo.
 
 ## Créditos
 

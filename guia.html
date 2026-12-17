@@ -11,11 +11,11 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="https://unpkg.com/lucide-static@0.460.0/font/lucide.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="dados.js?v=20261215zu"></script>
-<script src="traducao.js?v=20261215zu"></script>
-<script src="nomes.js?v=20261215zu"></script>
-<script src="icones.js?v=20261215zu"></script>
-<script src="itenssave.js?v=20261215zu"></script>
+<script src="dados.js?v=20261216d"></script>
+<script src="traducao.js?v=20261216d"></script>
+<script src="nomes.js?v=20261216d"></script>
+<script src="icones.js?v=20261216d"></script>
+<script src="itenssave.js?v=20261216d"></script>
 <style>
 :root{
   --jason:#4fd1c5;--lucia:#ff5c9a;--dupla:#ffb25e;--grana:#86d993;--alerta:#ff6b5e;--sol:#ffc861;
@@ -185,15 +185,15 @@ input[type=checkbox]:checked:after{content:"";width:6px;height:11px;border:solid
 #zoomimg{position:fixed;inset:0;background:#000e;display:none;place-items:center;z-index:9999;cursor:zoom-out}
 #zoomimg img{max-width:94vw;max-height:94vh}
 </style>
-<link rel="stylesheet" href="pausa.css?v=20261215zu">
-<link rel="stylesheet" href="celular.css?v=20261215zu">
+<link rel="stylesheet" href="pausa.css?v=20261216d">
+<link rel="stylesheet" href="celular.css?v=20261216d">
 </head>
 <body>
 <div id="map"></div><div id="mira"></div>
 <div id="top">
   <div id="hora"></div>
   <div id="tabs"><kbd>Q</kbd>
-    <button data-g="jl">Jason e Lucia</button><button data-g="mapa" class="on">Mapa</button><button data-g="cat">Catálogo</button><button data-g="resumo">Resumo</button><button data-g="segredos">Segredos</button><button data-g="prog">Progresso</button>
+    <button data-g="jogo">Meu jogo</button><button data-g="jl">Jason e Lucia</button><button data-g="mapa" class="on">Mapa</button><button data-g="cat">Catálogo</button><button data-g="resumo">Resumo</button><button data-g="segredos">Segredos</button><button data-g="prog">Progresso</button>
   <kbd>E</kbd></div>
   <button id="menu" aria-label="Mais opções" aria-expanded="false"><i class="icon-ellipsis-vertical" aria-hidden="true"></i></button>
   <div class="acoes"><button id="where">Onde parei</button><button id="exp">Salvar backup</button><button id="imp">Restaurar backup</button><input type="file" id="impf" accept=".json" hidden></div>
@@ -211,17 +211,17 @@ input[type=checkbox]:checked:after{content:"";width:6px;height:11px;border:solid
 <div id="credit">Mapa: <a href="https://map.gtadb.org" target="_blank" style="color:inherit">gtadb.org</a><span class="lg"> (CC BY 4.0)</span>. Locais<span class="lg">, ícones e fotos</span>: <a href="https://github.com/fbritoferreira/gta6" target="_blank" style="color:inherit">Open GTA 6 Map</a> (CC BY 4.0). Fotos<span class="lg"> das missões</span>: <a href="https://gtahubmap.com" target="_blank" style="color:inherit">GTA Hub Map</a><span class="lg">. Uso pessoal, não oficial</span></div>
 <div id="zoomimg"><img alt=""></div>
 
-<script src="mapa3d.js?v=20261215zu"></script>
-<script src="predios3d.js?v=20261215zu"></script>
-<script src="furtivo.js?v=20261215zu"></script>
-<script src="detalhes.js?v=20261215zu"></script>
-<script src="segredos.js?v=20261215zu"></script>
-<script src="historias.js?v=20261215zu"></script>
-<script src="catalogo.js?v=20261215zu"></script>
-<script src="prazos.js?v=20261215zu"></script>
-<script src="invasao.js?v=20261215zu"></script>
-<script src="distritos.js?v=20261215zu"></script>
-<script src="historia.js?v=20261215zu"></script>
+<script src="mapa3d.js?v=20261216d"></script>
+<script src="predios3d.js?v=20261216d"></script>
+<script src="furtivo.js?v=20261216d"></script>
+<script src="detalhes.js?v=20261216d"></script>
+<script src="segredos.js?v=20261216d"></script>
+<script src="historias.js?v=20261216d"></script>
+<script src="catalogo.js?v=20261216d"></script>
+<script src="prazos.js?v=20261216d"></script>
+<script src="invasao.js?v=20261216d"></script>
+<script src="distritos.js?v=20261216d"></script>
+<script src="historia.js?v=20261216d"></script>
 <script>
 const RAW='https://raw.githubusercontent.com/fbritoferreira/gta6/HEAD/public/';
 const ST=Object.assign({m:{},a:{},f:{},s:{},sm:{},c:{},r:{},e:{},p:{},on:[]},JSON.parse(localStorage.getItem('gta6guia')||'{}'));
@@ -487,6 +487,8 @@ function render(){
     let last='';CEM.forEach(([g,t],i)=>{if(pend&&ST.c[i])return;if(!has(g,t))return;if(g!==last){h+=`<div class="grp">${g}</div>`;last=g;}
       h+=`<label class="row ${ST.c[i]?'done':''}" style="grid-template-columns:22px 1fr"><input type="checkbox" data-cc="${i}" ${ST.c[i]?'checked':''}><div class="t" style="font-weight:600">${esc(t)}</div></label>`;});
     h+='<div class="note">A lista oficial aparece no jogo em Progresso > Estatísticas > 100% depois da história. Nada dela se perde.</div>';
+  }else if(tab==='j'){h+=painelJogo();
+  }else if(tab==='n'){h+=avisosHTML();
   }else if(tab==='x'){h+=catalogoHTML(grupo,q,pend);
   }else if(tab==='g'){h+=rotaHTML();
   }else if(tab==='y'){h+=planoHTML();
@@ -534,7 +536,7 @@ document.getElementById('impf').onchange=async e=>{const f=e.target.files[0];if(
 
 // ---------- tela da pausa: abas, trilho de ícones, cartaz e comandos ----------
 const body=document.body;let grupo=null;
-const ABAS={jl:[['f','','eye-off','Invasão furtiva'],['h','','book-open','Como funciona']],cat:[...Object.entries(SECOES).map(([k,s])=>['x',k,s.i,s.n]),['z','','warehouse','Minha garagem']],
+const ABAS={jogo:[['j','','gamepad-2','Painel'],['n','','bell','Avisos']],jl:[['f','','eye-off','Invasão furtiva'],['h','','book-open','Como funciona']],cat:[...Object.entries(SECOES).map(([k,s])=>['x',k,s.i,s.n]),['z','','warehouse','Minha garagem']],
   mapa:[['m','','flag','Missões'],['s','','star','Histórias paralelas'],['c','Crime','banknote','Crimes e grana'],['c','Collectibles','gem','Colecionáveis'],['c','Activities','dumbbell','Atividades'],['c','Places','map-pin','Lugares']],
   resumo:[['r','','list-checks','Roteiro'],['y','','calendar-check','Plano da sessão'],['g','','route','Rota de dinheiro']],segredos:[['e','','egg','Histórias secretas'],['v','','map-pinned','Easter eggs no mapa'],['k','','key-round','Senhas dos roubos']],prog:[['a','','trophy','Conquistas'],['p','','percent','Lista do 100%']]};
 const ORD=[...document.querySelectorAll('#tabs button')].map(b=>b.dataset.g),abaDe=t=>ORD.find(g=>ABAS[g].some(x=>x[0]===t));
@@ -557,7 +559,7 @@ function altura(cheia){if(body.classList.contains('det'))body.classList.toggle('
   puxa.onclick=e=>{if(!e.detail)altura(!cheia());};} // teclado
 {const mn=document.getElementById('menu'),abre=v=>{body.classList.toggle('menu',v);mn.setAttribute('aria-expanded',v);};mn.onclick=e=>{e.stopPropagation();abre(!body.classList.contains('menu'));};
   document.addEventListener('click',()=>abre(false));document.getElementById('map').addEventListener('pointerdown',()=>abre(false));}
-function arruma(){const det=$d.classList.contains('open');body.classList.toggle('det',det);body.classList.toggle('larga',!det&&body.classList.contains('lista')&&['h','r','a','p','e','v','k','x','f','z'].includes(tab));
+function arruma(){const det=$d.classList.contains('open');body.classList.toggle('det',det);body.classList.toggle('semb',['j','n'].includes(tab));body.classList.toggle('larga',!det&&body.classList.contains('lista')&&['j','h','r','a','p','e','v','k','x','f','z'].includes(tab));
   trilho();if(!det)body.classList.remove('cheia');if(!body.classList.contains('lista'))body.classList.remove('meia');const ab=det||body.classList.contains('lista');if(CEL.matches&&!DEITADO.matches){margemCel(ab);comandos();return;}const w=ab?document.getElementById('doca').offsetLeft+document.getElementById('doca').offsetWidth:0;
   if(w!==margemAtual){margemAtual=w;Mapa.margem({left:w});document.getElementById('mira').style.left=(w+(innerWidth-w)/2)+'px';}comandos();}
 function abaVisivel(){if(CEL.matches)document.querySelectorAll('#tabs .on,#rail .on').forEach(b=>{const p=b.parentElement;p.scrollLeft=b.offsetLeft-(p.clientWidth-b.offsetWidth)/2;});}
@@ -596,6 +598,8 @@ Promise.all([fetch(RAW+'data/locations.json').then(r=>r.json()),fetch(RAW+'data/
  .then(([loc,cat])=>{LOC=loc.filter(o=>o.x!=null&&o.y!=null);KINDS=cat.kinds;ST.on.slice().forEach(k=>setKind(k,true));agora();render();stats();comandos();})
  .catch(e=>{$list.insertAdjacentHTML('afterbegin',`<div class="note" style="color:#f88">Não consegui baixar os locais (${e}). Verifique a internet.</div>`);});
 </script>
-<script src="lesave.js?v=20261215zu"></script>
+<script src="lesave.js?v=20261216d"></script>
+<script src="nojogo.js?v=20261216d"></script>
+<script src="meujogo.js?v=20261216d"></script>
 </body>
 </html>

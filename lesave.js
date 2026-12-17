@@ -1,4 +1,4 @@
-// Lê o save do jogo (LARP/VODKA) e marca missões, paralelas e conquistas. SÓ LEITURA: nunca grava na pasta do save.
+// Lê o save do jogo (LARP/VODKA) e marca missões, paralelas e conquistas. SÓ LEITURA: quem grava é só o nojogo.js, quando você manda.
 // Formato do save: github.com/Aprovei/gta-vi-save-editor e github.com/0x000NULL/gta6-save-editor (MIT).
 // Códigos das missões e contadores: github.com/NotHGM/gta6-hash-database (MIT).
 
@@ -23,13 +23,14 @@ const LeSave=(()=>{
       const off=s[i]|s[i+1]<<8;i+=2;let m=t&15;if(m===15)do{b=s[i++];m+=b;}while(b===255);m+=4;
       if(!off||off>p||p+m>tam)throw Error('save incompleto');for(let k=0;k<m;k++,p++)o[p]=o[p-off];}
     if(p!==tam)throw Error('save incompleto');return o;}
-  async function abre(buf){const d=new DataView(buf),u=new Uint8Array(buf);
+  async function bruto(buf){const d=new DataView(buf),u=new Uint8Array(buf);
     if(buf.byteLength<HDR+TAG+16||d.getUint32(0,false)!==0x41534156)throw Error('não é um save da história');
     const fim=d.getUint32(0x168,true);if(fim>buf.byteLength)throw Error('save incompleto');
     const k=await crypto.subtle.importKey('raw',CH,'AES-CTR',false,['decrypt']);
     const pl=new Uint8Array(await crypto.subtle.decrypt({name:'AES-CTR',counter:IV,length:128},k,u.slice(HDR,fim-TAG)));
     const pad=pl[pl.length-1];if(pad<1||pad>16)throw Error('save incompleto');
-    const tx=new TextDecoder().decode(lz4(pl.subarray(0,pl.length-pad),d.getUint32(0x1C,true)-HDR)),a=tx.indexOf('{"CodeSaveBlocks":[');
+    return lz4(pl.subarray(0,pl.length-pad),d.getUint32(0x1C,true)-HDR);}
+  async function abre(buf){const tx=new TextDecoder().decode(await bruto(buf)),a=tx.indexOf('{"CodeSaveBlocks":[');
     if(a<0)throw Error('formato desconhecido');return JSON.parse(tx.slice(a).replace(/\0+$/,''));}
   const bloco=(J,sec,raiz,h)=>{for(const b of J[sec]){const x=b[raiz];if(x&&x[h])return x[h];}return null;};
   // resumo do save: códigos concluídos e contadores
@@ -45,9 +46,12 @@ const LeSave=(()=>{
       ks.forEach((h,i)=>{if(fl[i]&1)pegos.add((h>>>0).toString(16).padStart(8,'0'));});}
     const cont=(b,q,o)=>Number(N.get(jo(b)+'|'+(q?jo(q):0)+'|'+(o?jo(o):0x5b5eeffe))||0);
     const local=(b,h,o)=>Number(N.get(jo(b)+'|'+(h?parseInt(h,16):0)+'|'+(o?parseInt(o,16):0x5b5eeffe))||0);
-    return {fez,cont,local,pegos};}
+    // onde o personagem estava e o que já está marcado no mapa do jogo (metros do jogo)
+    const on=bloco(J,'CodeSaveBlocks','$0x7a47cb05','$0xe528fe31'),e=on&&on['$0x0c928991'],mm=bloco(J,'CodeSaveBlocks','$0x7a47cb05','$0x7dae2735'),ml=mm&&mm['$0x908e0d6f'];
+    const xy=p=>p&&isFinite(p.$x)&&isFinite(p.$y)?[512+p.$x/32,512-p.$y/32]:null,dentro=q=>q&&q.every(v=>v>0&&v<1024);
+    return {fez,cont,local,pegos,eu:[xy(e)].filter(dentro)[0]||null,marc:(Array.isArray(ml)?ml:[]).map(m=>xy(m['$0x01166164'])).filter(dentro)};}
   // traduz o resumo para os índices do guia
-  function traduz({fez,cont,local,pegos}){const r={m:{},s:{},sm:{},a:{},f:{},prog:{},col:{},cartas:{}},tem=c=>c.includes('+')?c.split('+').every(h=>fez.has(h)):c.split(' ').some(h=>fez.has(h));
+  function traduz({fez,cont,local,pegos,eu,marc}){const r={eu,marc,m:{},s:{},sm:{},a:{},f:{},prog:{},col:{},cartas:{}},tem=c=>c.includes('+')?c.split('+').every(h=>fez.has(h)):c.split(' ').some(h=>fez.has(h));
     const pct=q=>cont('totalprogressmade',q),hist=pct('story');
     for(const i in SV_M)if(tem(SV_M[i]))r.m[i]=true;
     if(hist>=99.999||fez.has('2ce5451c'))r.m[99]=true;
@@ -75,7 +79,7 @@ const LeSave=(()=>{
     A.forEach((a,i)=>{const m=a[5]&&a[5].m;if(!m)return;r.prog[i]=null;if(r.m[M.findIndex(x=>x.n===m)])r.a[i]=true;});
     for(const i in SV_LINHA){r.prog[i]=null;if(r.s[SV_LINHA[i]])r.a[i]=true;}
     r.total=cont('totalprogressmade');r.missoes=Object.keys(r.m).length;return r;}
-  return {abre,resumo,traduz,jo,ler:async b=>traduz(resumo(await abre(b)))};
+  return {abre,bruto,CH,IV,resumo,traduz,jo,ler:async b=>traduz(resumo(await abre(b)))};
 })();
 
 // ---------- ligação com a pasta do save ----------
@@ -105,15 +109,15 @@ async function svOlha(forca){
     if(e.name==='NotAllowedError'){SV.raiz=null;clearInterval(SV.timer);SV.timer=0;}}
   SV.lendo=false;svPinta();}
 // só acrescenta marcas; o que você desmarcar à mão não volta sozinho
-function svAplica(r){const primeira=!ST.sv,sv=ST.sv=Object.assign({m:{},s:{},sm:{},a:{},f:{}},ST.sv),novos=[];
+function svAplica(r){const primeira=!ST.sv,antes={nx:nextIdx(),col:ST.svCol},sv=ST.sv=Object.assign({m:{},s:{},sm:{},a:{},f:{}},ST.sv),novos=[];
   for(const g of['m','s','sm','a','f'])for(const i in r[g]){if(sv[g][i])continue;sv[g][i]=1;if(!ST[g][i]){ST[g][i]=true;novos.push([g,i]);}}
   if(!ST.a[0]&&A.every((a,i)=>!i||ST.a[i])){ST.a[0]=true;novos.push(['a',0]);}
   ST.svProg=r.prog;ST.svCol=Object.assign({},r.col,r.cartas);SV.ult=r;save();
   if(novos.length){if(novos.some(x=>x[0]==='f'))svRepinta();atualizaMapa();render();if($d.classList.contains('open')&&sel&&sel.t!=='i')refreshDrawer();
-    const m=novos.filter(x=>x[0]==='m'),a=novos.filter(x=>x[0]==='a'),f=novos.filter(x=>x[0]==='f'),qt=(n,u,p)=>n?`${n} ${n>1?p:u}`:'';
-    svAviso(!primeira&&m.length===1&&!a.length&&!f.length?`Missão concluída: ${tituloM(+m[0][1])}`:!primeira&&a.length===1&&!m.length&&!f.length?`Conquista: ${A[a[0][1]][0]}`:
-      'Marcado pelo save: '+([qt(m.length,'missão','missões'),qt(a.length,'conquista','conquistas'),qt(f.length,'ponto do mapa','pontos do mapa')].filter(Boolean).join(', ')||'histórias paralelas'));}
-  else if(tab==='a'||tab==='c')render();}
+    const qt=(g,u,p)=>{const n=novos.filter(x=>x[0]===g).length;return n?`${n} ${n>1?p:u}`:'';};
+    if(primeira)svAviso('Marcado pelo save: '+([qt('m','missão','missões'),qt('a','conquista','conquistas'),qt('f','ponto do mapa','pontos do mapa')].filter(Boolean).join(', ')||'histórias paralelas'));}
+  else if(tab==='a'||tab==='c')render();
+  if(primeira)avPrazos(true);else avisaSave(novos,antes);}
 const svRepinta=()=>Object.keys(layers).forEach(k=>setKind(k,true));
 function svAviso(t){let e=document.getElementById('svaviso');if(!e){e=document.createElement('div');e.id='svaviso';e.setAttribute('role','status');document.body.append(e);}
   e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),7000);}
@@ -144,12 +148,12 @@ const svNome=s=>s==='arquivo'?'Arquivo do save':s==='SARC0015'?'Salvamento autom
 const svBt=document.createElement('button');svBt.id='svbt';document.querySelector('#top .acoes').prepend(svBt);
 const svD=document.createElement('dialog');svD.id='svd';document.body.append(svD);
 svBt.onclick=()=>{svPinta();svD.showModal();};
-function svPinta(){const on=!!SV.raiz&&!!SV.ult;svBt.classList.toggle('on',on&&!SV.erro);
+function svPinta(){if(typeof mjPinta==='function')mjPinta();const on=!!SV.raiz&&!!SV.ult;svBt.classList.toggle('on',on&&!SV.erro);
   svBt.textContent=on?(SV.erro?'Save: relendo':`Save ${svHora(SV.alvo.t).slice(-5)}`):SV.guardada?'Religar meu save':'Ler meu save';
   const r=SV.ult,x=svSobra(),dif=x.m.length+x.a.length+x.s.length+x.sm.length+x.f.length,manual=A.map((a,i)=>i).filter(i=>i&&r&&!(i in r.prog));
   svD.innerHTML=`<button class="fx" data-v="fecha" aria-label="Fechar">×</button><h2>Ler meu save</h2>
    ${SV.erro?`<p class="er">Aviso: ${escK(SV.erro)}.</p>`:''}
-   ${!on?`<p>O guia lê o seu save e marca sozinho as missões e conquistas feitas. Ele só lê, nunca altera o save.</p>
+   ${!on?`<p>O guia lê o seu save e marca sozinho as missões e conquistas feitas. Ler não altera nada. O save só muda se você usar o botão <b>Marcar no jogo</b>.</p>
      ${!window.showDirectoryPicker?`<p>Este navegador não abre pastas. Escolha o arquivo do save, que se chama <b>0</b> e fica dentro da pasta da versão mais nova, por exemplo <b>SARC0015</b>.</p><p>Mais fácil: no PC, use <b>Salvar backup</b>, mande o arquivo para o celular e use <b>Restaurar backup</b> aqui.</p><button class="pr" data-v="arquivo">Escolher o arquivo</button>`:SV.guardada?`<button class="pr" data-v="retoma">Religar a pasta ${escK(SV.guardada.name)}</button><button data-v="pasta">Escolher outra pasta</button>`
       :`<p>Escolha a pasta de dados do emulador. No VODKA é a pasta <b>VodkaData</b>. Você também pode arrastar a pasta para cá.</p><button class="pr" data-v="pasta">Escolher a pasta</button>`}`
    :`<p><b>${svNome(SV.alvo.slot)}</b>, gravado em ${svHora(SV.alvo.t)}${SV.solto?'':'. Confiro de novo a cada 10 segundos'}.</p>
